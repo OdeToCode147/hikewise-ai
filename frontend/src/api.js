@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 async function getJson(path) {
   const response = await fetch(`/api${path}`);
@@ -6,6 +6,21 @@ async function getJson(path) {
     throw new Error(`${path} failed with ${response.status}`);
   }
   return response.json();
+}
+
+export function useAskQuestion(trailId) {
+  return useMutation({
+    mutationFn: async (question) => {
+      const response = await fetch(`/api/trails/${trailId}/questions/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.reason ?? "unavailable");
+      return body;
+    },
+  });
 }
 
 export function useTrails() {

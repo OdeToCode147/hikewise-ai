@@ -12,8 +12,10 @@ ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.gis",
+    "django.contrib.postgres",
     "rest_framework",
     "trails",
+    "assistant",
 ]
 
 MIDDLEWARE = [
@@ -47,3 +49,9 @@ LANGUAGE_CODE = "en-au"
 TIME_ZONE = "Australia/Melbourne"
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Optional. Without a key, the map works and only the question box is off.
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+CLAUDE_MODEL = "claude-haiku-5-5"
+# Keeps spending small. Each question costs well under one US cent.
+QUESTIONS_PER_DAY = int(os.environ.get("QUESTIONS_PER_DAY", "30"))

@@ -1,5 +1,6 @@
 import { useTrailDetail } from "../api.js";
 import { trailSummary } from "../format.js";
+import AskQuestion from "./AskQuestion.jsx";
 import FireHistory from "./FireHistory.jsx";
 import TrailFacts from "./TrailFacts.jsx";
 
@@ -19,6 +20,8 @@ export default function TrailPanel({
       </button>
       <h1>{trail.name}</h1>
       <p className="trail-summary">{trailSummary(trail)}</p>
+
+      <AskQuestion trailId={trail.id} />
 
       <h2>Fire history</h2>
       {fires.isPending && <p className="note">Loading fires…</p>}

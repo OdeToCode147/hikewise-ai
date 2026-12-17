@@ -2,7 +2,7 @@
 
 Ask what to know before walking a trail in Victoria, and get an answer from official maps, fire history and park documents, with sources.
 
-> **Work in progress.** The data and the map work on your own computer. The AI agent and the live site are not built yet.
+> **Work in progress.** The data and the map work on your own computer. The AI agent is built and covered by tests, but has not been scored on real questions yet. There is no live site yet.
 
 This is a solo rebuild of Hikewise, a Monash University capstone project that won Best Project in Semester 2, 2025. Credit for the original idea goes to the whole capstone team.
 
@@ -42,12 +42,15 @@ You need Docker.
 docker compose run --rm web python manage.py migrate
 docker compose run --rm web python manage.py fetch_data
 docker compose run --rm web python manage.py load_data
+docker compose run --rm web python manage.py load_documents
 docker compose up
 ```
 
 Then open [http://localhost:5180](http://localhost:5180).
 
 The map uses OpenStreetMap unless you add a free [Mapbox token](https://console.mapbox.com/) to `.env` as `VITE_MAPBOX_TOKEN`. Restart after adding it.
+
+The question box is off until you add an [Anthropic API key](https://platform.claude.com/) to `.env` as `ANTHROPIC_API_KEY`. This costs money, so set a spending limit on your account first.
 
 The download is about 10 MB and takes about two minutes.
 
@@ -61,8 +64,34 @@ docker compose run --rm frontend npm test
 ## Built with
 
 - **Backend:** Django REST Framework, PostgreSQL with PostGIS
+- **AI:** Claude Haiku 5.5 through the Anthropic Python SDK
 - **Frontend:** React, Vite, Mapbox GL or MapLibre, TanStack Query
 - **Tests:** pytest and Jest, run on every push
+
+## How the agent works
+
+```
+Question -> Claude picks a tool -> our code runs it -> Claude picks another, or answers
+                                                                    |
+                          our code checks the answer before showing it
+```
+
+The loop is about 30 lines in [`agent.py`](backend/assistant/agent.py). Claude can use four read-only tools:
+
+| Tool | What it returns |
+|---|---|
+| `find_trail` | Walks that match a name |
+| `get_trail_facts` | The official record, closure notice and what the app does not know |
+| `get_fire_history` | Every fire that crossed the walk, from PostGIS |
+| `search_documents` | Parks Victoria advice, by keyword search in PostgreSQL |
+
+Every fact goes to Claude with its source attached, so it can cite it. Then our code, not the AI, applies these rules:
+
+- A sentence with no source is marked "no source".
+- An answer with no sources at all is replaced with "I could not find an answer".
+- An answer that calls a walk safe is blocked.
+- Links to official warnings are always shown.
+- The agent stops after five rounds, and the app stops after 30 questions a day.
 
 ## How the data is handled
 
@@ -84,5 +113,7 @@ This project does not know current warnings, weather or closures, and it never s
 - Homepage photo: [The Pinnacle, Grampians National Park](https://commons.wikimedia.org/wiki/File:The_Pinnacle,_Grampians_National_Park_Sunrise.jpg) by Joshua Tagicakibau, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped and resized
 - [Recreation Tracks](https://discover.data.vic.gov.au/dataset/recreation-tracks) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [Fire History Scar](https://discover.data.vic.gov.au/dataset/fire-history-scar-records-of-fires-across-victoria-showing-the-fire-scars) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+- [Parks Victoria](https://www.parks.vic.gov.au/legal) advice pages © Parks Victoria, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), text only, cut into short passages
 
 The data has been changed: it is filtered to walks and nearby fires, tidied, and invalid shapes are repaired.

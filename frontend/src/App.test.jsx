@@ -246,3 +246,79 @@ test("a walk offers its track as a GPX file", async () => {
     "/api/trails/2250/gpx/",
   );
 });
+
+const QUESTIONS = "/api/trails/2250/questions/";
+
+async function askAboutBeeripmo(question) {
+  renderApp();
+  await openWalk("Beeripmo");
+  await userEvent.type(
+    await screen.findByLabelText("Ask about this walk"),
+    `${question}{Enter}`,
+  );
+}
+
+test("an answer links to its sources and marks what has none", async () => {
+  responses[QUESTIONS] = {
+    outcome: "answered",
+    paragraphs: [
+      [
+        { text: "The walk is 21 km return.", sources: [1] },
+        { text: "That is a long way.", sources: [] },
+      ],
+    ],
+    sources: [
+      {
+        number: 1,
+        title: "Official walk record",
+        url: "https://example.org/walks",
+        quotes: ["Distance: 21 km return"],
+      },
+    ],
+    tools_used: ["get_trail_facts"],
+  };
+  await askAboutBeeripmo("How long is it?");
+
+  expect(await screen.findByText("The walk is 21 km return.")).not.toHaveClass(
+    "unsourced",
+  );
+  expect(screen.getByRole("link", { name: "Source 1" })).toHaveAttribute(
+    "href",
+    "#source-1",
+  );
+  expect(screen.getByText("That is a long way.")).toHaveClass("unsourced");
+  expect(screen.getAllByText("no source")).toHaveLength(1);
+  expect(screen.getByText("Distance: 21 km return")).toBeInTheDocument();
+  expect(screen.getByText("Check before you go:")).toBeInTheDocument();
+  expect(global.fetch).toHaveBeenCalledWith(
+    QUESTIONS,
+    expect.objectContaining({ body: '{"question":"How long is it?"}' }),
+  );
+});
+
+test("a replaced answer is not marked, and still shows where to check", async () => {
+  responses[QUESTIONS] = {
+    outcome: "not_found",
+    paragraphs: [[{ text: "I could not find an answer.", sources: [] }]],
+    sources: [],
+    tools_used: [],
+  };
+  await askAboutBeeripmo("Who won the cricket?");
+
+  expect(await screen.findByText("I could not find an answer.")).toBeInTheDocument();
+  expect(screen.queryByText("no source")).not.toBeInTheDocument();
+  expect(screen.getByText("Check before you go:")).toBeInTheDocument();
+});
+
+test("when the assistant is off, it says the rest still works", async () => {
+  const usual = global.fetch.getMockImplementation();
+  global.fetch.mockImplementation(async (path, options) =>
+    path === QUESTIONS
+      ? { ok: false, status: 503, json: async () => ({ reason: "not_set_up" }) }
+      : usual(path, options),
+  );
+  await askAboutBeeripmo("How long is it?");
+
+  expect(await screen.findByText(/not switched on yet/)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Fire history" })).toBeInTheDocument();
+});

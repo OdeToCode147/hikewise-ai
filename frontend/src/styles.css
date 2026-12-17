@@ -420,6 +420,140 @@ select {
   font-weight: 800;
 }
 
+/* The question box and its answer */
+
+.ask {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem calc(-1 * var(--gutter)) 0;
+  padding: 1.1rem var(--gutter);
+  background: var(--green-tint);
+}
+
+.ask form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem 0.5rem;
+}
+
+.ask label {
+  grid-column: 1 / -1;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.ask textarea {
+  padding: 0.6rem 0.8rem 0.5rem;
+  border: 2px solid var(--green);
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--paper);
+  font: inherit;
+  resize: vertical;
+}
+
+.ask form button {
+  padding: 0.5rem 1.1rem 0.4rem;
+  border: 0;
+  border-radius: 4px;
+  color: var(--paper);
+  background: var(--green);
+  font-weight: 700;
+}
+
+.ask form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.ask .note {
+  padding: 0;
+}
+
+.examples {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.examples button {
+  text-align: left;
+}
+
+.answer {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.answer h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.cite {
+  margin-left: 0.2rem;
+  padding: 0.1rem 0.35rem 0;
+  border-radius: 3px;
+  color: var(--paper);
+  background: var(--green);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Sentences the AI wrote without a source. */
+.unsourced {
+  text-decoration: underline dotted var(--ink-soft);
+  text-underline-offset: 0.2em;
+}
+
+.no-source {
+  margin-left: 0.3rem;
+  padding: 0.1rem 0.35rem 0;
+  border-radius: 3px;
+  background: var(--notice);
+  font-size: 0.75rem;
+}
+
+.sources {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.4rem;
+  font-size: 0.9rem;
+}
+
+.sources li:target {
+  background: var(--notice);
+}
+
+.sources summary {
+  cursor: pointer;
+}
+
+.sources blockquote {
+  margin: 0.4rem 0;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--green);
+  white-space: pre-line;
+}
+
+.check-first {
+  padding: 0.7rem 0.8rem 0.6rem;
+  background: var(--notice);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* The fire timeline is the main feature, so it gets the strongest type. */
 
 .fire {
