@@ -9,6 +9,7 @@ import requests
 from bs4 import BeautifulSoup
 from django.db import transaction
 
+from .embeddings import embed_passages
 from .models import Document, Passage
 
 PUBLISHER = "Parks Victoria"
@@ -111,7 +112,14 @@ def load_documents(pages, fetched_at):
             licence=LICENCE,
             fetched_at=fetched_at,
         )
+        # Include the titles, because a passage alone may not say what it is about.
+        embeddings = embed_passages(
+            f"{page['title']}: {passage['heading']}\n{passage['text']}"
+            for passage in page["passages"]
+        )
         Passage.objects.bulk_create(
-            Passage(document=document, position=position, **passage)
-            for position, passage in enumerate(page["passages"])
+            Passage(document=document, position=position, embedding=embedding, **passage)
+            for position, (passage, embedding) in enumerate(
+                zip(page["passages"], embeddings, strict=True)
+            )
         )

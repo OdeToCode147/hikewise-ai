@@ -46,7 +46,7 @@ export default function AboutPage() {
           <p>
             The assistant can only use official records and a few Parks Victoria pages.
             We test it with 30 questions whose answers were checked by hand, asking each
-            one three times. In the latest test, all 90 answers had the right facts and
+            one three times. In the latest test, 88 of 90 answers had the right facts and
             none called a walk safe.
           </p>
           <p>

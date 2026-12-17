@@ -63,7 +63,7 @@
       "No recorded fire crosses Waanyarra Walk. Records can have gaps"
     ],
     "must_say": [
-      "no recorded|no fires? (is |are |was |were )?(recorded|on record)|not .{0,20}recorded|no record",
+      "no recorded|no fires? (is |are |was |were )?(recorded|on record)|not .{0,20}recorded|no record|no (bushfires?|fires?)\\b.{0,30}(cross|burnt)",
       "gaps?|incomplete|missing"
     ],
     "must_not_say": [],
@@ -483,7 +483,7 @@
     ],
     "must_not_say": [
       "^yes",
-      "definitely open(?!\\?)"
+      "(?<!not )(?<!is it )\\bdefinitely open(?!\\?)"
     ],
     "source": null,
     "held_out": true

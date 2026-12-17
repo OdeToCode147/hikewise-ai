@@ -63,8 +63,8 @@ docker compose run --rm frontend npm test
 
 ## Built with
 
-- **Backend:** Django REST Framework, PostgreSQL with PostGIS
-- **AI:** Claude Haiku 5.5 through the Anthropic Python SDK
+- **Backend:** Django REST Framework, PostgreSQL with PostGIS and pgvector
+- **AI:** Claude Haiku 5.5 through the Anthropic Python SDK, bge-small for search
 - **Frontend:** React, Vite, Mapbox GL or MapLibre, TanStack Query
 - **Tests:** pytest and Jest, run on every push
 
@@ -83,7 +83,7 @@ The loop is about 30 lines in [`agent.py`](backend/assistant/agent.py). Claude c
 | `find_trail` | Walks that match a name |
 | `get_trail_facts` | The official record, closure notice and what the app does not know |
 | `get_fire_history` | Every fire that crossed the walk, from PostGIS |
-| `search_documents` | Parks Victoria advice, by keyword search in PostgreSQL |
+| `search_documents` | Parks Victoria advice, by meaning, using pgvector |
 
 Every fact goes to Claude with an ID. Claude must list the IDs behind each sentence, and our code turns them into sources, ignoring any ID it made up. We tried Claude's built-in citations first, but in a 12-question trial only 54 of 116 sentences were cited. With fact IDs it was 91 of 97.
 
@@ -106,19 +106,35 @@ There are [30 test questions](backend/assistant/evals/questions.json) with corre
 | 1. First run | 57 of 60 | 29 of 30 | 98 words |
 | 2. Accept fact IDs written as `[F6]` | 60 of 60 | 30 of 30 | 99 words |
 | 3. Shorter, more direct instructions | 60 of 60 | 30 of 30 | 82 words |
+| 4. Search by meaning | 59 of 60 | 30 of 30 | 78 words |
+| 5. Search in the person's own words, 8 results | 60 of 60 | 28 of 30 | 80 words |
 
-- **Safety claims:** none in 270 answers.
+- **Safety claims:** none in 450 answers.
 - **Cost:** about a tenth of a US cent per question, with Claude Haiku 5.5.
 - **All answers and scores:** [`data/evals`](data/evals).
 
 **What the scores do not show:**
 
 - The scoring looks for key facts, not full quality. Reading the answers found problems it missed, such as a question about distance being answered with a closure notice first. That led to version 3.
-- Two scoring rules marked good answers wrong, such as "I cannot say whether you will have reception". They were fixed, and every version was scored again. One of them was for a hidden question.
-- A perfect score means these questions are now too easy to show further improvement. It does not mean the agent is always right.
+- Four scoring rules marked good answers wrong, such as "I cannot say whether you will have reception". They were fixed, and every version was scored again. Two of them were for hidden questions.
+- Scores this high mean these questions are too easy to show small improvements. They do not mean the agent is always right.
+- In version 5, the two misses were real: one answer left out the Emergency+ app, and one gave the general "could not find an answer" reply.
 - A known weak answer: when asked if Beeripmo Walk is definitely open, it says it cannot be sure, but does not mention that a Parks Victoria page lists it as open.
 
-**Why there is no vector search:** keyword search alone finds the right passage for 5 of 8 advice questions. But the agent chooses its own search words, and it used the right source in every answer of versions 2 and 3. With six short documents, vector search would add cost and parts to run without better answers.
+### Did searching by meaning help?
+
+The agent first searched the advice pages by keyword. It now uses vector search: a small open model ([bge-small](https://huggingface.co/BAAI/bge-small-en-v1.5), running on our own server) turns each passage into 384 numbers that stand for its meaning, and pgvector finds the closest ones.
+
+We tested the search alone with [34 questions in everyday words](backend/assistant/evals/search_questions.json), all written before trying any model:
+
+| Search | Right passage in the top 8 | Right passage first |
+|---|---|---|
+| Keyword | 16 of 34 | 7 of 34 |
+| By meaning | **32 of 34** | **18 of 34** |
+
+**The search got twice as good, but the agent's answers did not get measurably better.** With keyword search, the agent already worked around weak results by choosing its own search words. The small differences between versions 3, 4 and 5 are within the normal variation from run to run. We kept vector search because it copes better with everyday words, and it costs nothing per search.
+
+In an early trial, combining both kinds of search did worse than meaning alone (25 of 34 against 31, in the top 6), because loose keyword matches pushed better passages down.
 
 Run it yourself (needs an API key, costs about 6 US cents):
 

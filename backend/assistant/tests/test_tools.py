@@ -86,14 +86,21 @@ def test_wrong_trail_id_is_an_error_the_ai_can_fix():
         get_trail_facts("nope")
 
 
-def test_search_finds_passages_from_a_full_question(documents):
-    first = search_documents("How much water should I carry in the heat?")[0]
+def test_search_finds_the_closest_meaning_without_shared_words(documents):
+    first = search_documents("What should I drink on a hot day?")[0]
 
     assert first.title == "Hiking safety: Beat the heat"
     assert first.url == "https://example.org/hiking"
     assert first.facts == ["Carry 3 to 4 litres of water a day."]
 
+    assert search_documents("bury my flames with dirt")[0].title == "Campfire safety"
 
-@pytest.mark.parametrize("query", ["helicopter", "?!", "the", 'say "hi" -or'])
-def test_search_with_no_match_is_handled(documents, query):
+
+@pytest.mark.parametrize("query", ["", "  "])
+def test_empty_search_is_handled(documents, query):
     assert search_documents(query) == [LIMITS]
+
+
+@pytest.mark.django_db
+def test_search_before_any_documents_are_loaded():
+    assert search_documents("water") == [LIMITS]

@@ -1,26 +1,18 @@
-"""Keyword search over the advice passages, using PostgreSQL's own text search."""
+"""Finds the advice passages closest in meaning to a question."""
 
-import re
+from pgvector.django import CosineDistance
 
-from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
-
+from .embeddings import embed_question
 from .models import Passage
 
 
-def search_passages(query, limit=6):
-    words = re.findall(r"\w+", query)
-    if not words:
+def search_passages(query, limit=8):
+    """Nearest first. PostgreSQL compares every passage, which is instant for our
+    46. With many thousands, the embedding column would need an index."""
+    if not query.strip():
         return []
-    # Match any of the words and let the ranking decide. Asking for all of them
-    # finds nothing when someone types a full question.
-    search = SearchQuery(" or ".join(words), search_type="websearch", config="english")
-    # Titles and headings (A) count for more than the text under them (B).
-    vector = SearchVector(
-        "document__title", "heading", weight="A", config="english"
-    ) + SearchVector("text", weight="B", config="english")
     return list(
         Passage.objects.select_related("document")
-        .annotate(words=vector, rank=SearchRank(vector, search))
-        .filter(words=search)
-        .order_by("-rank", "document", "position")[:limit]
+        .exclude(embedding=None)
+        .order_by(CosineDistance("embedding", embed_question(query)))[:limit]
     )

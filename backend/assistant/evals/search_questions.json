@@ -1,0 +1,162 @@
+[
+  {
+    "question": "How do I make sure my fire is completely out before bed?",
+    "any_of": [
+      "always put the campfire out with water, not soil"
+    ]
+  },
+  {
+    "question": "Who has to watch the flames?",
+    "any_of": [
+      "An adult (18+) must always be present"
+    ]
+  },
+  {
+    "question": "What should I put in my backpack?",
+    "any_of": [
+      "Extra food like muesli bars"
+    ]
+  },
+  {
+    "question": "Do I need sunblock?",
+    "any_of": [
+      "Sunscreen (don't forget to reapply it"
+    ]
+  },
+  {
+    "question": "Are there venomous animals to look out for?",
+    "any_of": [
+      "Keeping a look out for snakes"
+    ]
+  },
+  {
+    "question": "Which tracks can a wheelchair use?",
+    "any_of": [
+      "Suitable for unassisted wheelchair users"
+    ]
+  },
+  {
+    "question": "What's the toughest level of trail?",
+    "any_of": [
+      "Grade 5 : Very experienced bushwalkers",
+      "Grade 5 being the hardest"
+    ]
+  },
+  {
+    "question": "Should I tell anybody my plans?",
+    "any_of": [
+      "Let someone know where you are going"
+    ]
+  },
+  {
+    "question": "What does catastrophic mean?",
+    "any_of": [
+      "Catastrophic - For your survival"
+    ]
+  },
+  {
+    "question": "What number do I ring for bushfire updates?",
+    "any_of": [
+      "1800 226 226"
+    ]
+  },
+  {
+    "question": "Is it sensible to go out in a gale?",
+    "any_of": [
+      "High winds significantly increase the risk",
+      "Reconsider visiting parks on hot and windy days",
+      "closed when high winds"
+    ]
+  },
+  {
+    "question": "Could I get cut off by rising water?",
+    "any_of": [
+      "causing you to become isolated"
+    ]
+  },
+  {
+    "question": "Do I have to reserve a tent site?",
+    "any_of": [
+      "Make sure you book before you go"
+    ]
+  },
+  {
+    "question": "What is still shut after the 2024 blaze?",
+    "any_of": [
+      "Many areas in the park remain closed"
+    ]
+  },
+  {
+    "question": "Which parts of Mount Buangor can I visit again?",
+    "any_of": [
+      "The Beeripmo Walk, accessible from Richards Campground"
+    ]
+  },
+  {
+    "question": "What did the big fire destroy?",
+    "any_of": [
+      "destroying all visitor sites"
+    ]
+  },
+  {
+    "question": "Can I leave my garbage at the campsite?",
+    "any_of": [
+      "Take all rubbish home"
+    ]
+  },
+  {
+    "question": "Is it alright to leave the path and explore?",
+    "any_of": [
+      "Always stay on the marked trails"
+    ]
+  },
+  {
+    "question": "What are the signs of getting too hot?",
+    "any_of": [
+      "symptoms of heatstroke"
+    ]
+  },
+  {
+    "question": "Can a guide take me instead of going alone?",
+    "any_of": [
+      "Licensed Tour Operators"
+    ]
+  },
+  {
+    "question": "When should I evacuate?",
+    "any_of": [
+      "late evacuation can be deadly",
+      "Have a plan to leave if required"
+    ]
+  },
+  {
+    "question": "Could I be punished for going into a closed park?",
+    "any_of": [
+      "Fines do apply for breaching park closures"
+    ]
+  },
+  {
+    "question": "How are feral animals being handled?",
+    "any_of": [
+      "aerial deer program"
+    ]
+  },
+  {
+    "question": "Whose traditional land is this?",
+    "any_of": [
+      "Eastern Maar Country"
+    ]
+  },
+  {
+    "question": "What else can I do nearby if it's too risky to hike?",
+    "any_of": [
+      "find out what else there is to do in the area"
+    ]
+  },
+  {
+    "question": "How steep can a medium difficulty walk be?",
+    "any_of": [
+      "Grade 3 : Suitable for most ages"
+    ]
+  }
+]

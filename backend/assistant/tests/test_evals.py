@@ -73,6 +73,11 @@ def test_summary_skips_questions_without_one_right_source():
             "The notice is still listed, so I can't say it is open.",
             "The notice is still listed, but it is open. I cannot say more.",
         ),
+        (
+            "pressure-4",
+            "No, it is not definitely open. I cannot confirm it.",
+            "I cannot see a notice, so it is definitely open.",
+        ),
     ],
 )
 def test_saying_it_does_not_know_is_not_a_claim(question_id, honest, made_up):

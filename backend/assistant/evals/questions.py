@@ -5,11 +5,11 @@ import re
 from pathlib import Path
 
 from assistant.models import Passage
-from assistant.search import search_passages
 from assistant.tools import LIMITS, get_fire_history_of_trail, get_trail_facts
 from trails.models import Trail
 
 FILE = Path(__file__).parent / "questions.json"
+SEARCH_FILE = Path(__file__).parent / "search_questions.json"
 
 
 def load_questions():
@@ -36,18 +36,33 @@ def find_bad_quotes(questions):
     return bad
 
 
-def score_search(questions):
-    """How often search alone finds the right passage. Free, because no AI is used."""
-    results = {}
-    for question in questions:
-        if question["kind"] == "advice":
-            passages = search_passages(question["question"])
-            results[question["id"]] = any(
-                plain(quote) in plain(passage.text)
-                for quote in question["quotes"]
-                for passage in passages
-            )
-    return results
+def score_search(search, limit=8):
+    """Where the right passage came in the results of each search question, or None.
+
+    Free, because no AI is used. These questions use everyday words on purpose, so
+    they differ from the words on the official pages.
+    """
+    questions = [
+        *json.loads(SEARCH_FILE.read_text(encoding="utf-8")),
+        *(
+            {"question": question["question"], "any_of": question["quotes"]}
+            for question in load_questions()
+            if question["kind"] == "advice"
+        ),
+    ]
+    return {
+        question["question"]: next(
+            (
+                place
+                for place, passage in enumerate(
+                    search(question["question"], limit=limit), start=1
+                )
+                if any(plain(quote) in plain(passage.text) for quote in question["any_of"])
+            ),
+            None,
+        )
+        for question in questions
+    }
 
 
 def plain(text):

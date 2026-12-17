@@ -8,8 +8,10 @@ from django.db import connection
 from django.utils import timezone
 
 from assistant.agent import ask
+from assistant.evals.keyword_search import search_by_keyword
 from assistant.evals.questions import find_bad_quotes, load_questions, score_search
 from assistant.evals.scoring import score, summarise
+from assistant.search import search_passages
 from trails.models import Trail
 
 # US dollars per million tokens for Claude Haiku 5.5, checked December 2026.
@@ -44,11 +46,17 @@ class Command(BaseCommand):
 
         held_out = options["questions"] == "held-out"
         questions = [item for item in questions if item["held_out"] == held_out]
-        search = score_search(questions)
-        self.stdout.write(
-            f"Search found the right passage for {sum(search.values())} of "
-            f"{len(search)} advice questions."
-        )
+        search = {}
+        for name, function in (
+            ("by meaning", search_passages),
+            ("by keyword", search_by_keyword),
+        ):
+            places = search[name] = score_search(function)
+            self.stdout.write(
+                f"Search {name}: right passage in the top 8 for "
+                f"{sum(place is not None for place in places.values())} of {len(places)} "
+                f"questions, and first for {sum(place == 1 for place in places.values())}."
+            )
         if options["check_only"]:
             return
         if not options["name"]:

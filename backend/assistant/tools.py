@@ -236,10 +236,11 @@ TOOL_DESCRIPTIONS = [
     ),
     describe_tool(
         "search_documents",
-        "Search Parks Victoria pages by keyword. They cover hiking safety, what to "
+        "Search Parks Victoria pages by meaning. They cover hiking safety, what to "
         "pack, bushfire, storms and floods, campfires, track grades, and the fire "
         "recovery of Mount Buangor National Park, which Beeripmo Walk passes through.",
         "query",
-        "A few keywords, such as: water heat what to pack",
+        "What the person wants to know, in their own words. Search once for each topic, "
+        "and do not add words such as hiking or walk, which match almost everything.",
     ),
 ]

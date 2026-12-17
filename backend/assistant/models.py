@@ -1,4 +1,7 @@
 from django.db import models
+from pgvector.django import VectorField
+
+from .embeddings import DIMENSIONS
 
 
 class Document(models.Model):
@@ -26,6 +29,9 @@ class Passage(models.Model):
     position = models.PositiveIntegerField()
     heading = models.CharField(max_length=200, blank=True)
     text = models.TextField()
+    # The meaning of this passage as a list of numbers. See embeddings.py.
+    # Empty only for passages loaded before this was added.
+    embedding = VectorField(dimensions=DIMENSIONS, null=True)
 
     class Meta:
         ordering = ["document", "position"]
