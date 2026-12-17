@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Node
+node_modules/
+dist/
+
+# Downloaded data. The walks snapshot is kept because the source may drop walks.
+data/raw/*/*
+!data/raw/*/walks.geojson.gz
+!data/raw/*/manifest.json
+
+# Private working notes
+PLAN.md

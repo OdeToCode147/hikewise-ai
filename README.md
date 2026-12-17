@@ -1,0 +1,69 @@
+# Hikewise AI
+
+Ask what to know before walking a trail in Victoria, and get an answer from official maps, fire history and park documents, with sources.
+
+> **Work in progress.** The data stage is finished. The map, the AI agent and the live site are not built yet.
+
+This is a solo rebuild of Hikewise, a Monash University capstone project that won Best Project in Semester 2, 2025. Credit for the original idea goes to the whole capstone team.
+
+## What works today
+
+The app downloads 194 state forest walks and the 2,516 fire shapes around them, then works out which fires crossed each walk.
+
+```
+Beeripmo Walk: 18.6 km mapped
+  2024  bushfire    18.6 km (100.0%)  MIDLANDS 104 - BAYINDEEN - ROCKY RD
+  2010  bushfire     6.6 km (35.4%)   BUANGOR_FERNTREE WATERFALLS RD
+  1994  burn         2.5 km (13.3%)   no name recorded
+  1989  burn         0.7 km (3.7%)    no name recorded
+  1985  burn         0.6 km (3.4%)    no name recorded
+```
+
+## Roadmap
+
+- [x] Data: walks, fire history and overlap matching
+- [ ] Map: pick a walk and see the fires that crossed it
+- [ ] AI agent: answers with citations, and says when it does not know
+- [ ] Document search and a published evaluation set
+- [ ] Live site and demo video
+
+## Run it
+
+You need Docker.
+
+1. Copy `.env.example` to `.env` and change the two `change-me` values.
+2. Run these commands:
+
+```
+docker compose run --rm web python manage.py migrate
+docker compose run --rm web python manage.py fetch_data
+docker compose run --rm web python manage.py load_data
+docker compose run --rm web python manage.py show_fire_history "Beeripmo Walk"
+```
+
+The download is about 10 MB and takes about two minutes.
+
+Run the tests:
+
+```
+docker compose run --rm web pytest
+```
+
+## How the data is handled
+
+- **Distances are real metres.** PostGIS measures them on the ground, not in degrees.
+- **One fire counts once.** The source can store one burn as 100 or more pieces. Pieces that share a key are merged first.
+- **Unknown dates stay unknown.** The source writes 1 January when it only knows the year, so we keep only the year.
+- **Overlaps under 25 m are ignored.** The source calls fire edges within 25 m "high" accuracy, so anything smaller may be a drawing error.
+- **Closure notices are copied, never interpreted.** No notice does not mean a walk is open.
+
+## Not for safety decisions
+
+This project does not know current warnings, weather or closures, and it never says a trail is safe. Before you walk, check [VicEmergency](https://www.emergency.vic.gov.au) and [Forest Fire Management Victoria](https://www.ffm.vic.gov.au/permits-and-regulations/closures-of-parks-and-forests).
+
+## Data credits
+
+- [Recreation Tracks](https://discover.data.vic.gov.au/dataset/recreation-tracks) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Fire History Scar](https://discover.data.vic.gov.au/dataset/fire-history-scar-records-of-fires-across-victoria-showing-the-fire-scars) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+The data has been changed: it is filtered to walks and nearby fires, tidied, and invalid shapes are repaired.
