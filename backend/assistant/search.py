@@ -7,7 +7,7 @@ from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from .models import Passage
 
 
-def search_passages(query, limit=4):
+def search_passages(query, limit=6):
     words = re.findall(r"\w+", query)
     if not words:
         return []

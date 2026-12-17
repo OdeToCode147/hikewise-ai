@@ -1,7 +1,7 @@
 """The four things the assistant can do. They only read, and never change data.
 
 Every tool returns a list of Source, so every fact reaches the AI together with
-the place it came from. The AI can then cite it.
+the place it came from.
 """
 
 from dataclasses import dataclass
@@ -18,7 +18,7 @@ from .search import search_passages
 class Source:
     title: str
     url: str
-    facts: list[str]  # each one can be cited on its own
+    facts: list[str]  # each one gets its own ID
 
 
 class ToolError(Exception):
@@ -80,8 +80,7 @@ def get_trail_facts(trail_id):
                 closure_fact(trail),
                 *(f"{label}: {value}" for label, value in details if value),
             ],
-        ),
-        LIMITS,
+        )
     ]
 
 
@@ -119,6 +118,8 @@ def get_fire_history_of_trail(trail_id):
         facts = [
             f"{count} recorded {'fire crosses' if count == 1 else 'fires cross'} "
             f"{trail.name}. Records can have gaps, especially for older fires.",
+            "Each fire area is a mapped outline. It does not mean everything inside it "
+            "burnt.",
             *(describe_fire(fire) for fire in fires),
         ]
     else:
@@ -222,7 +223,7 @@ TOOL_DESCRIPTIONS = [
     describe_tool(
         "get_trail_facts",
         "Get the official record of a walk: closure notice, distance, time, grade, "
-        "experience needed and description. Also returns what Hikewise does not know.",
+        "experience needed and description.",
         "trail_id",
         "The walk's trail_id, such as 2250",
     ),

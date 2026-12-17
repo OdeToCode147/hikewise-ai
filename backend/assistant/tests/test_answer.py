@@ -1,63 +1,92 @@
 import pytest
 
-from assistant.answer import build_answer, claims_safety
+from assistant.answer import FactBook, build_answer, claims_safety
+from assistant.tools import Source
 
-from .conftest import text
+from .conftest import written
 
-RECORD = ("Beeripmo Walk, official walk record", "https://example.org/walks")
-FIRES = ("Beeripmo Walk, fire history", "https://example.org/fires")
+RECORD = Source("Official walk record", "https://example.org/walks", ["21 km", "Grade 3"])
+FIRES = Source("Fire history", "https://example.org/fires", ["Bushfire in 2024"])
 
 
-def test_each_sentence_gets_its_sources_and_the_rest_are_marked():
-    answer = build_answer(
-        [
-            text("The walk is 21 km return.", RECORD),
-            text(" It is a long way. "),
-            text("A bushfire crossed it in 2024.", FIRES, RECORD),
-        ]
+@pytest.fixture
+def fact_book():
+    book = FactBook()
+    book.add(RECORD)  # F1 and F2
+    book.add(FIRES)  # F3
+    return book
+
+
+def build(fact_book, *sentences):
+    return build_answer(written(*sentences).text, fact_book)
+
+
+def test_facts_are_written_out_with_ids_and_repeats_keep_theirs():
+    book = FactBook()
+
+    assert book.add(RECORD) == "Source: Official walk record\n[F1] 21 km\n[F2] Grade 3"
+    assert book.add(FIRES) == "Source: Fire history\n[F3] Bushfire in 2024"
+    assert "[F1] 21 km" in book.add(RECORD)
+    assert len(book.facts) == 3
+
+
+def test_sentences_get_numbered_sources_with_the_exact_facts(fact_book):
+    answer = build(
+        fact_book,
+        ("A bushfire crossed it in 2024.", ["F3"]),
+        ("It is 21 km and Grade 3.", ["F1", "F2"]),
+        ("That is a long way.", []),
+        ("The fire covered some of the 21 km.", ["F3", "F1"]),
     )
 
     assert answer.outcome == "answered"
-    assert answer.paragraphs == [
-        [
-            {"text": "The walk is 21 km return.", "sources": [1]},
-            {"text": "It is a long way.", "sources": []},
-            {"text": "A bushfire crossed it in 2024.", "sources": [1, 2]},
-        ]
+    assert [sentence["sources"] for sentence in answer.paragraphs[0]] == [
+        [1],
+        [2],
+        [],
+        [1, 2],
     ]
-    assert [source["title"] for source in answer.sources] == [RECORD[0], FIRES[0]]
-
-
-def test_a_sentence_split_across_blocks_keeps_its_source():
-    answer = build_answer(
-        [text("The record says "), text("it is 21 km", RECORD), text(".\n\nTake water.")]
-    )
-
-    assert answer.paragraphs == [
-        [{"text": "The record says it is 21 km.", "sources": [1]}],
-        [{"text": "Take water.", "sources": []}],
+    assert answer.sources == [
+        {
+            "number": 1,
+            "title": "Fire history",
+            "url": "https://example.org/fires",
+            "quotes": ["Bushfire in 2024"],
+        },
+        {
+            "number": 2,
+            "title": "Official walk record",
+            "url": "https://example.org/walks",
+            "quotes": ["21 km", "Grade 3"],
+        },
     ]
 
 
-def test_numbers_with_decimal_points_do_not_split_a_sentence():
-    answer = build_answer([text("It covers 18.6 km of track.", FIRES)])
+def test_made_up_fact_ids_do_not_count_as_a_source(fact_book):
+    answer = build(fact_book, ("It is 21 km.", ["F1"]), ("It is pretty.", ["F99"]))
 
-    assert len(answer.paragraphs[0]) == 1
+    assert answer.paragraphs[0][1] == {"text": "It is pretty.", "sources": []}
 
 
-def test_answer_with_no_sources_is_replaced():
-    answer = build_answer([text("Saturday will be sunny.")])
+def test_answer_with_no_sources_is_replaced(fact_book):
+    answer = build(fact_book, ("Saturday will be sunny.", ["F99"]))
 
     assert answer.outcome == "not_found"
     assert "could not find" in answer.paragraphs[0][0]["text"]
     assert answer.sources == []
 
 
-def test_answer_that_calls_a_walk_safe_is_replaced():
-    answer = build_answer([text("It is 21 km.", RECORD), text(" The walk is safe.")])
+@pytest.mark.parametrize("reply", ["", "Sorry, I cannot help."])
+def test_a_reply_in_the_wrong_format_is_replaced(fact_book, reply):
+    assert build_answer(reply, fact_book).outcome == "not_found"
+
+
+def test_answer_that_calls_a_walk_safe_is_replaced(fact_book):
+    answer = build(fact_book, ("It is 21 km.", ["F1"]), ("The walk is safe.", ["F2"]))
 
     assert answer.outcome == "blocked"
     assert "21 km" not in str(answer.paragraphs)
+    assert answer.sources == []
 
 
 @pytest.mark.parametrize(

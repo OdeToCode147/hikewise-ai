@@ -26,14 +26,13 @@ def test_find_trail_says_what_is_covered_when_nothing_matches(name):
     assert find_trail(name) == [LIMITS]
 
 
-def test_facts_start_with_closure_and_always_include_the_limits(loaded_beeripmo):
-    facts, limits = get_trail_facts("2250")
+def test_facts_start_with_closure(loaded_beeripmo):
+    [facts] = get_trail_facts("2250")
 
     assert "does not mean the walk is open" in facts.facts[0]
     assert "Distance: 21 km return" in facts.facts
     assert "Grade: Grade 3" in facts.facts
     assert facts.url.startswith("https://discover.data.vic.gov.au/")
-    assert limits == LIMITS
 
 
 def test_old_closure_notice_gives_both_facts(loaded_beeripmo):
@@ -65,11 +64,11 @@ def test_fire_history_gives_each_fire_as_its_own_fact(loaded_beeripmo):
     [source] = get_fire_history_of_trail("2250")
 
     assert source.facts[0].startswith("5 recorded fires cross Beeripmo Walk.")
-    assert len(source.facts) == 6
-    assert "Fire season 2024 (July 2023 to June 2024): bushfire" in source.facts[1]
-    assert "started 22 February 2024" in source.facts[1]
-    assert "18.6 km of the track (100%)" in source.facts[1]
-    assert "no name recorded, start date not recorded" in source.facts[3]
+    assert len(source.facts) == 7
+    assert "Fire season 2024 (July 2023 to June 2024): bushfire" in source.facts[2]
+    assert "started 22 February 2024" in source.facts[2]
+    assert "18.6 km of the track (100%)" in source.facts[2]
+    assert "no name recorded, start date not recorded" in source.facts[4]
 
 
 @pytest.mark.django_db

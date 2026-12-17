@@ -1,7 +1,8 @@
+import json
 from types import SimpleNamespace
 
 import pytest
-from anthropic.types import CitationsSearchResultLocation, TextBlock, ToolUseBlock
+from anthropic.types import TextBlock, ToolUseBlock
 from django.utils import timezone
 
 from assistant.documents import load_documents
@@ -29,25 +30,14 @@ def documents(db):
     load_documents(PAGES, timezone.now())
 
 
-def text(words, *sources):
-    """A piece of Claude's answer. Each source is a (title, url) pair."""
-    return TextBlock(
-        type="text",
-        text=words,
-        citations=[
-            CitationsSearchResultLocation(
-                type="search_result_location",
-                title=title,
-                source=url,
-                cited_text="The exact words.",
-                search_result_index=0,
-                start_block_index=0,
-                end_block_index=1,
-            )
-            for title, url in sources
+def written(*sentences):
+    """Claude's finished answer as one paragraph of (text, fact IDs) pairs."""
+    answer = {
+        "paragraphs": [
+            {"sentences": [{"text": text, "facts": ids} for text, ids in sentences]}
         ]
-        or None,
-    )
+    }
+    return TextBlock(type="text", text=json.dumps(answer))
 
 
 def tool_call(tool, **arguments):

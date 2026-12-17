@@ -2,7 +2,7 @@
 
 Ask what to know before walking a trail in Victoria, and get an answer from official maps, fire history and park documents, with sources.
 
-> **Work in progress.** The data and the map work on your own computer. The AI agent is built and covered by tests, but has not been scored on real questions yet. There is no live site yet.
+> **Work in progress.** The data and the map work on your own computer. The AI agent is built and covered by tests, but has not been scored on a full question set yet. There is no live site yet.
 
 This is a solo rebuild of Hikewise, a Monash University capstone project that won Best Project in Semester 2, 2025. Credit for the original idea goes to the whole capstone team.
 
@@ -85,7 +85,11 @@ The loop is about 30 lines in [`agent.py`](backend/assistant/agent.py). Claude c
 | `get_fire_history` | Every fire that crossed the walk, from PostGIS |
 | `search_documents` | Parks Victoria advice, by keyword search in PostgreSQL |
 
-Every fact goes to Claude with its source attached, so it can cite it. Then our code, not the AI, applies these rules:
+Every fact goes to Claude with an ID. Claude must list the IDs behind each sentence, and our code turns them into sources, ignoring any ID it made up. We tried Claude's built-in citations first, but in a 12-question trial only 54 of 116 sentences were cited. With fact IDs it was 91 of 97.
+
+A source shows which facts Claude says it used. It does not prove the sentence is right, which is what the evaluation set will measure.
+
+Then our code, not the AI, applies these rules:
 
 - A sentence with no source is marked "no source".
 - An answer with no sources at all is replaced with "I could not find an answer".

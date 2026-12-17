@@ -1,11 +1,14 @@
 """Checks what the AI wrote before anyone sees it.
 
-Three rules, enforced by code and not only by the prompt:
-1. Every sentence shows its source, or is marked as having none.
-2. An answer with no sources at all is replaced.
+Every fact a tool finds gets an ID. The AI must say which IDs back each sentence,
+and this file turns them into sources. The rules are enforced here in code, and
+not only by asking the AI nicely:
+1. A source is shown only if the fact was really given to the AI.
+2. A sentence without one is marked, and an answer without any is replaced.
 3. An answer that calls a walk safe is replaced.
 """
 
+import json
 import re
 from dataclasses import dataclass, field
 
@@ -29,7 +32,57 @@ NOT_A_CLAIM = re.compile(
     r"\b(not|never|cannot|whether|unable|(say|know|tell|judge|check|ask) if)\b|n['’]t\b",
     re.IGNORECASE,
 )
-SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9“\"‘'])")
+
+
+def strict_object(**properties):
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+
+
+# The shape the API makes Claude's answer follow.
+ANSWER_FORMAT = {
+    "type": "json_schema",
+    "schema": strict_object(
+        paragraphs={
+            "type": "array",
+            "items": strict_object(
+                sentences={
+                    "type": "array",
+                    "items": strict_object(
+                        text={"type": "string"},
+                        facts={"type": "array", "items": {"type": "string"}},
+                    ),
+                }
+            ),
+        }
+    ),
+}
+
+
+class FactBook:
+    """Every fact the tools have found for one question, each with its own ID."""
+
+    def __init__(self):
+        self.facts = {}  # "F1": (source, fact)
+
+    def add(self, source):
+        """Write a source out for the AI, with an ID in front of each fact."""
+        lines = [f"Source: {source.title}"]
+        for fact in source.facts:
+            lines.append(f"[{self.id_for(source, fact)}] {fact}")
+        return "\n".join(lines)
+
+    def id_for(self, source, fact):
+        for fact_id, known in self.facts.items():
+            if known == (source, fact):
+                return fact_id
+        fact_id = f"F{len(self.facts) + 1}"
+        self.facts[fact_id] = (source, fact)
+        return fact_id
 
 
 @dataclass
@@ -49,75 +102,56 @@ def claims_safety(sentence):
     return bool(claim) and not NOT_A_CLAIM.search(sentence[: claim.end()])
 
 
-def build_answer(blocks):
-    """Turn the AI's text blocks and their citations into checked sentences."""
-    sources = []
-    text = ""
-    cited = []  # (start, end, source number)
-    for block in blocks:
-        if block.type != "text":
-            continue
-        start = len(text)
-        text += block.text
-        for citation in block.citations or []:
-            number = number_source(sources, citation)
-            cited.append((start, len(text), number))
-
-    paragraphs = []
-    for start, end in spans(text, re.compile(r"\n+")):
-        sentences = []
-        for first, last in spans(text[start:end], SENTENCE_END):
-            first, last = first + start, last + start
-            sentences.append(
-                {
-                    "text": text[first:last].strip(),
-                    "sources": sorted(
-                        {
-                            number
-                            for cite_start, cite_end, number in cited
-                            if has_text(text, max(first, cite_start), min(last, cite_end))
-                        }
-                    ),
-                }
-            )
-        paragraphs.append(sentences)
-
-    every_sentence = [sentence for part in paragraphs for sentence in part]
-    if any(claims_safety(sentence["text"]) for sentence in every_sentence):
-        return Answer.replacement("blocked", BLOCKED)
-    if not any(sentence["sources"] for sentence in every_sentence):
+def build_answer(reply, fact_book):
+    """Turn the AI's JSON reply into checked sentences with numbered sources."""
+    try:
+        written = json.loads(reply)["paragraphs"]
+    except ValueError:
         return Answer.replacement("not_found", NOT_FOUND)
-    return Answer("answered", paragraphs, sources)
+
+    answer = Answer("answered")
+    for paragraph in written:
+        sentences = [
+            {
+                "text": sentence["text"].strip(),
+                "sources": sorted(
+                    {
+                        number_source(answer.sources, *fact_book.facts[fact_id])
+                        for fact_id in sentence["facts"]
+                        if fact_id in fact_book.facts  # ignore IDs the AI made up
+                    }
+                ),
+            }
+            for sentence in paragraph["sentences"]
+            if sentence["text"].strip()
+        ]
+        if sentences:
+            answer.paragraphs.append(sentences)
+
+    if any(
+        claims_safety(sentence["text"])
+        for sentences in answer.paragraphs
+        for sentence in sentences
+    ):
+        return Answer.replacement("blocked", BLOCKED)
+    if not answer.sources:
+        return Answer.replacement("not_found", NOT_FOUND)
+    return answer
 
 
-def number_source(sources, citation):
-    for source in sources:
-        if (source["title"], source["url"]) == (citation.title, citation.source):
+def number_source(sources, source, fact):
+    """The source's number in the list, adding it the first time it is used."""
+    for entry in sources:
+        if (entry["title"], entry["url"]) == (source.title, source.url):
             break
     else:
-        source = {
+        entry = {
             "number": len(sources) + 1,
-            "title": citation.title,
-            "url": citation.source,
+            "title": source.title,
+            "url": source.url,
             "quotes": [],
         }
-        sources.append(source)
-    if citation.cited_text not in source["quotes"]:
-        source["quotes"].append(citation.cited_text)
-    return source["number"]
-
-
-def spans(text, separator):
-    """Start and end of each piece of text between separators, skipping blanks."""
-    start = 0
-    for match in [*separator.finditer(text), None]:
-        end = match.start() if match else len(text)
-        if text[start:end].strip():
-            yield start, end
-        if match:
-            start = match.end()
-
-
-def has_text(text, start, end):
-    """True when the overlap holds a word, not just a space or a full stop."""
-    return start < end and any(character.isalnum() for character in text[start:end])
+        sources.append(entry)
+    if fact not in entry["quotes"]:
+        entry["quotes"].append(fact)
+    return entry["number"]
