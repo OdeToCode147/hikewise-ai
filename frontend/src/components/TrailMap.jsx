@@ -127,7 +127,9 @@ export default function TrailMap({
         onMouseOut={() => setHovered(null)}
         onClick={({ features }) => {
           const id = features?.[0]?.properties.id;
-          if (id) onSelectTrail(id);
+          if (!id) return;
+          setHovered(null); // the map moves away from under the label
+          onSelectTrail(id);
         }}
         onLoad={() => setLoaded(true)}
       >
