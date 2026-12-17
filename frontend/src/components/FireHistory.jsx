@@ -1,4 +1,5 @@
-import { fireName, fireTypeLabel, formatDate, formatDistance } from "../format.js";
+import { fireAge } from "../fireAge.js";
+import { fireName, fireTypeLabel, formatDate, formatDistance, formatPercent } from "../format.js";
 
 export default function FireHistory({ fires, selectedFireId, onSelect }) {
   if (fires.length === 0) {
@@ -24,7 +25,8 @@ export default function FireHistory({ fires, selectedFireId, onSelect }) {
           return (
             <li key={fire.id}>
               <button
-                className={`fire ${fire.type}`}
+                className="fire"
+                style={{ "--fire": fireAge(fire.season).colour }}
                 aria-pressed={selected}
                 onClick={() => onSelect(selected ? null : fire.id)}
               >
@@ -36,7 +38,7 @@ export default function FireHistory({ fires, selectedFireId, onSelect }) {
                 </span>
                 <span className="fire-overlap">
                   Crossed {formatDistance(fire.overlap_m)} of the track (
-                  {Math.round(fire.overlap_percent)}%)
+                  {formatPercent(fire.overlap_percent)})
                 </span>
                 <span className="fire-date">
                   {fire.start_date

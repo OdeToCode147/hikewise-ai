@@ -54,6 +54,18 @@ def test_overlap_is_measured_in_real_metres(make_walk):
 
 
 @pytest.mark.django_db
+def test_track_mapped_out_and_back_is_measured_once(make_walk):
+    walk = make_walk()
+    line = [[145.0, -37.5], [145.1, -37.49]]
+    walk["geometry"]["coordinates"] = [line, line[::-1]]
+    load([walk], [make_fire("a", 144.9, 145.2)])
+    trail = Trail.objects.get()
+
+    assert trail.mapped_length_m == pytest.approx(8913, abs=10)
+    assert get_fire_history(trail)[0]["overlap_percent"] == 100
+
+
+@pytest.mark.django_db
 def test_pieces_of_one_fire_count_once_without_double_counting(make_walk):
     pieces = [
         make_fire("a", 145.00, 145.05, firekey="K1"),

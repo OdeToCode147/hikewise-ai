@@ -1,13 +1,8 @@
-"""What GET /api/trails/<id>/ should return.
-
-Satya: write trail_detail in views.py, then delete the pytestmark line.
-"""
+"""GET /api/trails/<id>/ returns official facts, copied and never judged."""
 
 import pytest
 
 from trails.models import Trail
-
-pytestmark = pytest.mark.skip(reason="trail_detail is not written yet")
 
 URL = "/api/trails/2250/"
 

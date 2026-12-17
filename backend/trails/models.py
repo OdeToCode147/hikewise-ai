@@ -83,6 +83,18 @@ class Fire(models.Model):
         return f"{self.name or 'Unnamed'} ({self.season})"
 
 
+class TrailSection(models.Model):
+    """Part of a walk, and the season it last burnt. Together, the sections of a
+    walk cover all of it, so the map can colour the whole line."""
+
+    trail = models.ForeignKey(Trail, on_delete=models.CASCADE, related_name="sections")
+    last_burnt = models.IntegerField(null=True)  # None: no recorded fire
+    geometry = models.MultiLineStringField(srid=4326)
+
+    class Meta:
+        ordering = ["trail_id", models.F("last_burnt").desc(nulls_last=True)]
+
+
 class TrailFire(models.Model):
     """A fire shape that crosses a trail, and how much of the trail it covers."""
 

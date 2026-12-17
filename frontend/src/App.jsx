@@ -1,83 +1,48 @@
-import { useState } from "react";
+import { useEffect } from "react";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router";
 
-import { useTrailFires, useTrails } from "./api.js";
-import TrailList from "./components/TrailList.jsx";
-import TrailMap from "./components/TrailMap.jsx";
-import TrailPanel from "./components/TrailPanel.jsx";
-import { useSelectedTrail } from "./useSelectedTrail.js";
+import AboutPage from "./pages/AboutPage.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import MapPage from "./pages/MapPage.jsx";
+
+function NotFound() {
+  return (
+    <main className="page">
+      <h1>Page not found</h1>
+      <p>
+        Go back to the <Link to="/">homepage</Link> or open the{" "}
+        <Link to="/map">map</Link>.
+      </p>
+    </main>
+  );
+}
 
 export default function App() {
-  const [trailId, selectTrail] = useSelectedTrail();
-  const [fireId, setFireId] = useState(null);
-  const trails = useTrails();
-  const trailFires = useTrailFires(trailId);
-
-  const trail = trails.data?.features.find(
-    (feature) => feature.properties.id === trailId,
-  );
-
-  function chooseTrail(id) {
-    setFireId(null);
-    selectTrail(id);
-  }
+  const { pathname } = useLocation();
+  // The braces matter: some browsers return a promise from scrollTo, and React
+  // only accepts a clean-up function here.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
-    <div className="app">
+    <div className={pathname === "/map" ? "app full-height" : "app"}>
       <header className="masthead">
-        <img src="/logo.svg" alt="" width="44" height="28" />
-        <h1>Hikewise</h1>
+        <Link to="/" className="brand">
+          <img src="/logo.svg" alt="" width="44" height="28" />
+          Hikewise
+        </Link>
+        <nav aria-label="Main">
+          <NavLink to="/map">Map</NavLink>
+          <NavLink to="/about">About</NavLink>
+        </nav>
       </header>
-
-      <main className="panel">
-        {trails.isPending && <p className="note">Loading walks…</p>}
-        {trails.isError && (
-          <p className="note" role="alert">
-            The walks could not be loaded.{" "}
-            <button className="link" onClick={() => trails.refetch()}>
-              Try again
-            </button>
-          </p>
-        )}
-        {trails.data &&
-          (trail ? (
-            <TrailPanel
-              key={trailId}
-              trail={trail.properties}
-              fires={trailFires}
-              selectedFireId={fireId}
-              onSelectFire={setFireId}
-              onBack={() => chooseTrail(null)}
-            />
-          ) : (
-            <TrailList
-              trails={trails.data.features.map((feature) => feature.properties)}
-              onSelect={chooseTrail}
-            />
-          ))}
-        <footer className="credits">
-          <p>
-            Never use this site to decide if a walk is safe. Check{" "}
-            <a href="https://www.emergency.vic.gov.au">VicEmergency</a> and{" "}
-            <a href="https://www.ffm.vic.gov.au/permits-and-regulations/closures-of-parks-and-forests">
-              forest closures
-            </a>{" "}
-            before you go.
-          </p>
-          <p>
-            Walks and fires © State of Victoria (DEECA),{" "}
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
-            filtered and simplified.
-          </p>
-        </footer>
-      </main>
-
-      <TrailMap
-        trails={trails.data}
-        selectedTrail={trail}
-        fires={trail ? (trailFires.data?.fires ?? []) : []}
-        selectedFireId={fireId}
-        onSelectTrail={chooseTrail}
-      />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/map" element={<MapPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
     </div>
   );
 }

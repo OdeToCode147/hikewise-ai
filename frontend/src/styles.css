@@ -3,9 +3,6 @@
   --green: #065f46;
   --green-bright: #10b981;
   --green-tint: #e7f3ee;
-  --bushfire: #c2410c;
-  --burn: #6d4aa8;
-  --unknown: #57534e;
   --ink: #17251f;
   --ink-soft: #4b5d55;
   --line: #d5dfda;
@@ -43,7 +40,8 @@ a,
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
@@ -63,30 +61,220 @@ button {
   background: none;
 }
 
-/* Layout: panel on the left, map on the right */
+/* Header */
 
 .app {
-  display: grid;
-  grid-template: auto minmax(0, 1fr) / 26rem minmax(0, 1fr);
-  grid-template-areas: "masthead map" "panel map";
-  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
 .masthead {
-  grid-area: masthead;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 1rem var(--gutter);
+  justify-content: space-between;
+  padding: 0.8rem var(--gutter);
   border-bottom: 1px solid var(--line);
 }
 
-.masthead h1 {
-  color: var(--green);
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   font-size: 1.4rem;
   font-weight: 800;
   line-height: 1;
-  transform: translateY(0.1em);
+  text-decoration: none;
+}
+
+.masthead nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.masthead nav a {
+  padding: 0.5rem 0.9rem 0.4rem;
+  border-radius: 4px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+
+.masthead nav a:hover {
+  background: var(--green-tint);
+}
+
+.masthead nav a.active {
+  color: var(--paper);
+  background: var(--green);
+}
+
+/* Homepage and About */
+
+.hero {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1rem;
+  min-height: min(34rem, 70dvh);
+  padding: 3rem max(var(--gutter), calc((100% - 64rem) / 2));
+  color: var(--paper);
+  background:
+    linear-gradient(90deg, rgb(4 34 26 / 0.88) 20%, rgb(4 34 26 / 0.15) 85%),
+    url("/grampians.webp") center / cover var(--green);
+}
+
+.hero h1 {
+  max-width: 14ch;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.hero p {
+  max-width: 34ch;
+  font-size: 1.2rem;
+}
+
+.hero form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 0.5rem;
+  width: min(100%, 30rem);
+  margin-top: 0.5rem;
+}
+
+.hero label {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.hero input {
+  border-color: var(--paper);
+}
+
+.hero button {
+  padding: 0.7rem 1.1rem 0.6rem;
+  border: 0;
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--green-bright);
+  font-weight: 700;
+}
+
+.page {
+  display: grid;
+  gap: 3.5rem;
+  width: min(100%, 64rem);
+  margin: 0 auto;
+  padding: 3rem var(--gutter);
+}
+
+.page section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.page p {
+  max-width: 65ch;
+}
+
+.page h1 {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.page h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.age-chart {
+  display: grid;
+  gap: 2px;
+}
+
+.age-chart a {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+
+.age-chart a:hover {
+  background: var(--green-tint);
+}
+
+.age-label {
+  font-weight: 700;
+}
+
+.age-bar span {
+  display: block;
+  height: 1.4rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.age-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.example {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1.5rem;
+}
+
+.example li {
+  display: grid;
+}
+
+.example strong {
+  margin-top: 0.75rem;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.track-shape {
+  width: 100%;
+  height: 9rem;
+}
+
+.track-shape path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.track-shape .track {
+  stroke: #b9c6bf;
+  stroke-width: 2;
+}
+
+.track-shape .burnt {
+  stroke-width: 4;
+}
+
+/* Map page: panel on the left, map on the right */
+
+.full-height {
+  height: 100dvh;
+}
+
+.map-page {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / 26rem minmax(0, 1fr);
+  grid-template-areas: "panel map";
+  min-height: 0;
 }
 
 .panel {
@@ -120,39 +308,62 @@ button {
 
 /* List of walks */
 
-.intro {
+.filters {
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem 0.6rem;
   padding: var(--gutter);
 }
 
-.intro h2 {
+.filters h1,
+.filters .wide {
+  grid-column: 1 / -1;
+}
+
+.filters h1,
+.trail h1 {
   font-size: 1.9rem;
   font-weight: 800;
   line-height: 1.1;
   text-wrap: balance;
 }
 
-.intro label {
-  margin-top: 0.5rem;
+.filters label {
   font-weight: 700;
 }
 
-.intro input {
+input[type="search"],
+select {
   width: 100%;
-  margin-top: -0.4rem;
   padding: 0.7rem 0.8rem 0.6rem;
   border: 2px solid var(--green);
   border-radius: 4px;
+  color: var(--ink);
   background: var(--paper);
+  font-weight: 400;
+}
+
+select {
+  padding-inline: 0.4rem;
 }
 
 .trails,
 .fires,
-.legend {
+.legend ul,
+.age-chart,
+.example {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  vertical-align: -0.05rem;
 }
 
 .trails button {
@@ -204,30 +415,12 @@ button {
 }
 
 .trail h2 {
-  font-size: 1.9rem;
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.trail h3 {
   margin-top: 1.25rem;
   font-size: 1.2rem;
   font-weight: 800;
 }
 
 /* The fire timeline is the main feature, so it gets the strongest type. */
-
-.bushfire {
-  --fire: var(--bushfire);
-}
-
-.burn {
-  --fire: var(--burn);
-}
-
-.unknown {
-  --fire: var(--unknown);
-}
 
 .fire {
   display: grid;
@@ -251,13 +444,12 @@ button {
 }
 
 .fire[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--fire) 12%, var(--paper));
+  background: color-mix(in srgb, var(--fire) 14%, var(--paper));
 }
 
 .fire .fire-year {
   grid-column: 1;
   grid-row: 1 / span 5;
-  color: var(--fire);
   font-size: 1.9rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -325,37 +517,68 @@ button {
   border-top: 1px solid var(--line);
 }
 
+.photo-credit {
+  display: block;
+  margin: 0;
+  padding-top: 0;
+  border: 0;
+}
+
 .legend {
   position: absolute;
   bottom: 2.25rem;
   left: 1rem;
-  display: grid;
-  gap: 0.25rem;
-  padding: 0.6rem 0.8rem 0.5rem;
+  padding: 0.7rem 0.9rem 0.6rem;
   border-radius: 4px;
   background: var(--paper);
   font-size: 0.875rem;
 }
 
-.legend li::before {
-  content: "";
-  display: inline-block;
-  width: 0.9rem;
-  height: 0.9rem;
-  margin-right: 0.5rem;
-  border: 2px solid var(--fire);
-  background: color-mix(in srgb, var(--fire) 30%, transparent);
-  vertical-align: -0.1rem;
+.legend summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.legend ul {
+  margin: 0.4rem 0;
+}
+
+/* The map libraries set their own font on labels. */
+.map :is(.mapboxgl-popup-content, .maplibregl-popup-content) {
+  padding: 0.6rem 0.8rem 0.5rem;
+  font: 400 0.95rem/1.35 var(--font);
+}
+
+.map :is(.mapboxgl-popup, .maplibregl-popup) {
+  pointer-events: none;
 }
 
 /* Phones: map on top, panel below */
 
 @media (max-width: 800px) {
-  .app {
-    grid-template: auto 36dvh auto / minmax(0, 1fr);
-    grid-template-areas: "masthead" "map" "panel";
+  .full-height {
     height: auto;
-    min-height: 100dvh;
+  }
+
+  .map-page {
+    grid-template: 45dvh auto / minmax(0, 1fr);
+    grid-template-areas: "map" "panel";
+  }
+
+  .age-chart a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 1rem;
+  }
+
+  .age-bar {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .legend {
+    bottom: 1.75rem;
+    left: 0.5rem;
+    padding: 0.5rem 0.7rem 0.4rem;
   }
 
   .panel {

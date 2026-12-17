@@ -1,79 +1,63 @@
-import { LngLatBounds } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Map, { Layer, NavigationControl, Source } from "react-map-gl/maplibre";
 
-import { fireName } from "../format.js";
+import { colourBy, FIRE_AGES, fireAge } from "../fireAge.js";
+import {
+  Layer,
+  Map,
+  MAP_SETTINGS,
+  NavigationControl,
+  Popup,
+  Source,
+} from "../mapLibrary.js";
 
 const VICTORIA = [
   [140.9, -39.2],
   [150.0, -33.9],
 ];
-
-// Map layers cannot read CSS variables. Keep these in step with styles.css.
-const GREEN = "#065f46";
-const BUSHFIRE = "#c2410c";
-const BURN = "#6d4aa8";
-const UNKNOWN = "#57534e";
-const FIRE_COLOUR = [
-  "match",
-  ["get", "type"],
-  "bushfire",
-  BUSHFIRE,
-  "burn",
-  BURN,
-  UNKNOWN,
-];
-
-const BASE_MAP = {
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution:
-        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-    },
-  },
-  layers: [
-    {
-      id: "osm",
-      type: "raster",
-      source: "osm",
-      // Softer colours, so the walk and the fires stand out.
-      paint: { "raster-saturation": -0.7, "raster-opacity": 0.75 },
-    },
-  ],
-};
-
 const EMPTY = { type: "FeatureCollection", features: [] };
+const ROUND = { "line-cap": "round", "line-join": "round" };
+const CLICKABLE = ["trail-starts", "track-touch-area"];
 
 function collection(features) {
   return { type: "FeatureCollection", features };
 }
 
+/** The smallest box around a walk: [[west, south], [east, north]]. */
 function boundsOf(multiLine) {
-  return multiLine.coordinates
-    .flat()
-    .reduce((bounds, point) => bounds.extend(point), new LngLatBounds());
+  const points = multiLine.coordinates.flat();
+  const longitudes = points.map(([longitude]) => longitude);
+  const latitudes = points.map(([, latitude]) => latitude);
+  return [
+    [Math.min(...longitudes), Math.min(...latitudes)],
+    [Math.max(...longitudes), Math.max(...latitudes)],
+  ];
 }
 
 export default function TrailMap({
-  trails = EMPTY,
+  trails,
+  sections = EMPTY,
   selectedTrail,
-  fires,
+  trailFires,
+  allFires = EMPTY,
   selectedFireId,
+  fireAgeId,
+  showFires,
+  onShowFires,
   onSelectTrail,
 }) {
   const mapRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
-  const [hovering, setHovering] = useState(false);
+  const [hovered, setHovered] = useState(null);
+  // On a phone the colour key would cover the map, so it starts closed.
+  const [startsOpen] = useState(() => window.innerWidth > 800);
+
+  const selectedId = selectedTrail?.properties.id;
+  const selectedFire = trailFires.find((fire) => fire.id === selectedFireId);
 
   const starts = useMemo(
     () =>
       collection(
-        trails.features.map(({ properties }) => ({
+        trails.map(({ properties }) => ({
           type: "Feature",
           geometry: { type: "Point", coordinates: properties.start },
           properties,
@@ -82,14 +66,36 @@ export default function TrailMap({
     [trails],
   );
 
-  const shownFires = selectedFireId
-    ? fires.filter((fire) => fire.id === selectedFireId)
-    : fires;
-  const toFeature = (fire, geometry) => ({
-    type: "Feature",
-    geometry,
-    properties: { type: fire.type, name: fireName(fire) },
-  });
+  const tracks = useMemo(() => {
+    const shown = new Set(trails.map((trail) => trail.properties.id));
+    if (selectedId) shown.add(selectedId);
+    return collection(
+      sections.features
+        .filter((section) => shown.has(section.properties.id))
+        // The chosen walk last, so it is drawn on top.
+        .sort(
+          (a, b) =>
+            (a.properties.id === selectedId) - (b.properties.id === selectedId),
+        ),
+    );
+  }, [sections, trails, selectedId]);
+
+  const fireAreas = useMemo(() => {
+    if (selectedFire) return collection([fireFeature(selectedFire, "area")]);
+    if (!showFires) return EMPTY;
+    // Oldest first, so the newest is drawn on top.
+    if (selectedId) {
+      return collection(
+        trailFires.map((fire) => fireFeature(fire, "area")).reverse(),
+      );
+    }
+    if (!fireAgeId) return allFires;
+    return collection(
+      allFires.features.filter(
+        (fire) => fireAge(fire.properties.season).id === fireAgeId,
+      ),
+    );
+  }, [selectedFire, showFires, selectedId, trailFires, allFires, fireAgeId]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -100,86 +106,96 @@ export default function TrailMap({
     );
   }, [loaded, selectedTrail]);
 
+  // While one fire is chosen, the rest of that walk turns grey.
+  const trackColour = selectedFire
+    ? ["case", ["==", ["get", "id"], selectedId], "#78716c", colourBy("last_burnt")]
+    : colourBy("last_burnt");
+
   return (
     <div className="map">
       <Map
+        {...MAP_SETTINGS}
         ref={mapRef}
         initialViewState={{ bounds: VICTORIA, fitBoundsOptions: { padding: 20 } }}
-        mapStyle={BASE_MAP}
-        interactiveLayerIds={["trail-starts", "trail-lines"]}
-        cursor={hovering ? "pointer" : "grab"}
-        onMouseEnter={() => setHovering(true)}
-        onMouseLeave={() => setHovering(false)}
-        onClick={(event) => {
-          const id = event.features?.[0]?.properties.id;
+        interactiveLayerIds={loaded ? CLICKABLE : []}
+        cursor={hovered ? "pointer" : "grab"}
+        onMouseMove={({ features, lngLat }) => {
+          const id = features?.[0]?.properties.id;
+          const trail = id && trails.find(({ properties }) => properties.id === id);
+          setHovered(trail ? { trail: trail.properties, lngLat } : null);
+        }}
+        onMouseOut={() => setHovered(null)}
+        onClick={({ features }) => {
+          const id = features?.[0]?.properties.id;
           if (id) onSelectTrail(id);
         }}
         onLoad={() => setLoaded(true)}
       >
         <NavigationControl position="top-right" showCompass={false} />
 
-        <Source
-          id="fire-areas"
-          type="geojson"
-          data={collection(shownFires.map((fire) => toFeature(fire, fire.area)))}
-        >
+        <Source id="fire-areas" type="geojson" data={fireAreas}>
           <Layer
             id="fire-areas"
             type="fill"
             paint={{
-              "fill-color": FIRE_COLOUR,
-              "fill-opacity": selectedFireId ? 0.3 : 0.14,
+              "fill-color": colourBy("season"),
+              "fill-opacity": selectedId ? 0.22 : 0.35,
             }}
           />
           <Layer
             id="fire-edges"
             type="line"
-            paint={{ "line-color": FIRE_COLOUR, "line-width": 1.5 }}
+            paint={{
+              "line-color": colourBy("season"),
+              "line-width": selectedId ? 1.5 : 0.5,
+            }}
           />
         </Source>
 
-        <Source id="trail-lines" type="geojson" data={trails}>
+        <Source id="tracks" type="geojson" data={tracks}>
           <Layer
-            id="trail-lines"
+            id="track-outlines"
             type="line"
-            minzoom={9}
-            paint={{ "line-color": GREEN, "line-width": 3, "line-opacity": 0.6 }}
-          />
-        </Source>
-
-        <Source
-          id="selected-trail"
-          type="geojson"
-          data={selectedTrail ?? EMPTY}
-        >
-          <Layer
-            id="selected-trail-outline"
-            type="line"
-            layout={{ "line-cap": "round", "line-join": "round" }}
-            paint={{ "line-color": "#ffffff", "line-width": 9 }}
+            minzoom={8}
+            layout={ROUND}
+            paint={{
+              "line-color": "#ffffff",
+              "line-width": ["case", ["==", ["get", "id"], selectedId ?? ""], 9, 5],
+            }}
           />
           <Layer
-            id="selected-trail"
+            id="tracks"
             type="line"
-            layout={{ "line-cap": "round", "line-join": "round" }}
-            paint={{ "line-color": GREEN, "line-width": 5 }}
+            minzoom={8}
+            layout={ROUND}
+            paint={{
+              "line-color": trackColour,
+              "line-width": ["case", ["==", ["get", "id"], selectedId ?? ""], 5, 3],
+            }}
+          />
+          {/* Thin lines are hard to hit, so this wide invisible one takes clicks. */}
+          <Layer
+            id="track-touch-area"
+            type="line"
+            minzoom={8}
+            paint={{ "line-color": "#ffffff", "line-width": 18, "line-opacity": 0 }}
           />
         </Source>
 
         <Source
           id="burnt-track"
           type="geojson"
-          data={collection(
-            selectedFireId
-              ? shownFires.map((fire) => toFeature(fire, fire.burnt_track))
-              : [],
-          )}
+          data={
+            selectedFire
+              ? collection([fireFeature(selectedFire, "burnt_track")])
+              : EMPTY
+          }
         >
           <Layer
             id="burnt-track"
             type="line"
-            layout={{ "line-cap": "round", "line-join": "round" }}
-            paint={{ "line-color": FIRE_COLOUR, "line-width": 5 }}
+            layout={ROUND}
+            paint={{ "line-color": colourBy("season"), "line-width": 6 }}
           />
         </Source>
 
@@ -188,24 +204,59 @@ export default function TrailMap({
             id="trail-starts"
             type="circle"
             paint={{
-              "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 7],
-              "circle-color": GREEN,
+              "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 5, 12, 7],
+              "circle-color": colourBy("last_fire"),
               "circle-stroke-color": "#ffffff",
               "circle-stroke-width": 1.5,
             }}
           />
         </Source>
+
+        {hovered && (
+          <Popup
+            longitude={hovered.lngLat.lng}
+            latitude={hovered.lngLat.lat}
+            closeButton={false}
+            closeOnClick={false}
+            offset={14}
+          >
+            <strong>{hovered.trail.name}</strong>
+            <br />
+            {hovered.trail.last_fire
+              ? `Last recorded fire: ${hovered.trail.last_fire}`
+              : "No recorded fire"}
+          </Popup>
+        )}
       </Map>
 
-      {fires.length > 0 && (
-        <ul className="legend">
-          <li className="bushfire">Bushfire</li>
-          <li className="burn">Planned burn</li>
-          {fires.some((fire) => fire.type === "unknown") && (
-            <li className="unknown">Type not recorded</li>
-          )}
+      <details className="legend" open={startsOpen}>
+        <summary>{selectedId ? "Track last burnt" : "Last recorded fire"}</summary>
+        <ul>
+          {FIRE_AGES.map((age) => (
+            <li key={age.id}>
+              <span className="dot" style={{ background: age.colour }} />
+              {age.label}
+            </li>
+          ))}
         </ul>
-      )}
+        <label>
+          <input
+            type="checkbox"
+            checked={showFires}
+            onChange={(event) => onShowFires(event.target.checked)}
+          />
+          Show fire areas
+        </label>
+        {showFires && !selectedId && <p className="small">Fires near these walks only</p>}
+      </details>
     </div>
   );
+}
+
+function fireFeature(fire, shape) {
+  return {
+    type: "Feature",
+    geometry: fire[shape],
+    properties: { season: fire.season },
+  };
 }

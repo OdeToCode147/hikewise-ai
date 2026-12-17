@@ -37,6 +37,7 @@ services:
     command: sh -c "npm ci && npm run dev -- --host"
     environment:
       API_URL: http://web:8000
+      VITE_MAPBOX_TOKEN: ${VITE_MAPBOX_TOKEN:-}
     ports:
       - "127.0.0.1:5180:5180"
     volumes:

@@ -51,5 +51,14 @@ def test_simplified_shapes_do_not_change_the_measurements(client, loaded_beeripm
 
 
 @pytest.mark.django_db
+def test_statewide_fires_are_drawn_oldest_first(client, loaded_beeripmo):
+    features = client.get("/api/fires/").json()["features"]
+
+    seasons = [fire["properties"]["season"] for fire in features]
+    assert seasons == sorted(seasons)
+    assert seasons[-1] == 2024
+
+
+@pytest.mark.django_db
 def test_unknown_walk_is_not_found(client):
     assert client.get("/api/trails/nope/fires/").status_code == 404

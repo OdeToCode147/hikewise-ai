@@ -8,7 +8,7 @@ This is a solo rebuild of Hikewise, a Monash University capstone project that wo
 
 ## What works today
 
-![Beeripmo Walk on the map, inside the area of the 2024 bushfire](docs/map.jpg)
+![Great Dividing Trail on the map. Each part is coloured by when it last burnt](docs/map.jpg)
 
 The app downloads 194 state forest walks and the 2,516 fire shapes around them, then works out which fires crossed each walk.
 
@@ -25,7 +25,8 @@ Beeripmo Walk: 18.6 km mapped
 
 - [x] Data: walks, fire history and overlap matching
 - [x] Map: pick a walk and see the fires that crossed it
-- [ ] Walk details: official facts and closure notices
+- [x] Walk details: official facts, closure notices and GPX download
+- [x] Homepage, filters and tracks coloured by when they last burnt
 - [ ] AI agent: answers with citations, and says when it does not know
 - [ ] Document search and a published evaluation set
 - [ ] Live site and demo video
@@ -46,6 +47,8 @@ docker compose up
 
 Then open [http://localhost:5180](http://localhost:5180).
 
+The map uses OpenStreetMap unless you add a free [Mapbox token](https://console.mapbox.com/) to `.env` as `VITE_MAPBOX_TOKEN`. Restart after adding it.
+
 The download is about 10 MB and takes about two minutes.
 
 Run the tests:
@@ -58,13 +61,15 @@ docker compose run --rm frontend npm test
 ## Built with
 
 - **Backend:** Django REST Framework, PostgreSQL with PostGIS
-- **Frontend:** React, Vite, MapLibre, TanStack Query
+- **Frontend:** React, Vite, Mapbox GL or MapLibre, TanStack Query
 - **Tests:** pytest and Jest, run on every push
 
 ## How the data is handled
 
 - **Distances are real metres.** PostGIS measures them on the ground, not in degrees.
 - **One fire counts once.** The source can store one burn as 100 or more pieces. Pieces that share a key are merged first.
+- **Track counts once too.** Some walks are mapped out and back over the same track, so repeated track is measured once.
+- **The newest fire wins.** Each walk is cut into sections by the season it last burnt, and the map colours each section. Unburnt track is blue, not green, so nobody reads it as "safe".
 - **Unknown dates stay unknown.** The source writes 1 January when it only knows the year, so we keep only the year.
 - **Overlaps under 25 m are ignored.** The source calls fire edges within 25 m "high" accuracy, so anything smaller may be a drawing error.
 - **Closure notices are copied, never interpreted.** No notice does not mean a walk is open.
@@ -75,7 +80,8 @@ This project does not know current warnings, weather or closures, and it never s
 
 ## Data credits
 
-- Base map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+- Base map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), and © [Mapbox](https://www.mapbox.com/about/maps/) when a token is set
+- Homepage photo: [The Pinnacle, Grampians National Park](https://commons.wikimedia.org/wiki/File:The_Pinnacle,_Grampians_National_Park_Sunrise.jpg) by Joshua Tagicakibau, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped and resized
 - [Recreation Tracks](https://discover.data.vic.gov.au/dataset/recreation-tracks) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [Fire History Scar](https://discover.data.vic.gov.au/dataset/fire-history-scar-records-of-fires-across-victoria-showing-the-fire-scars) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 

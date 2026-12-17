@@ -6,7 +6,8 @@ from django.contrib.gis.geos import GEOSGeometry, MultiLineString, MultiPolygon
 from django.db import connection, transaction
 
 from .cleaning import fire_fields, trail_fields
-from .models import Dataset, Fire, Trail, TrailFire
+from .models import Dataset, Fire, Trail, TrailFire, TrailSection
+from .sections import split_by_last_fire
 
 
 def to_multi(geometry, single_type, multi_class):
@@ -45,8 +46,13 @@ def load_walks(features, dataset):
         )
     with connection.cursor() as cursor:
         # ::geography measures real metres on the ground instead of degrees.
+        # ST_UnaryUnion counts track that is mapped out and back only once. Fire
+        # overlaps are measured the same way, so percentages can reach 100.
         cursor.execute(
-            "UPDATE trails_trail SET mapped_length_m = ST_Length(geometry::geography)"
+            """
+            UPDATE trails_trail
+            SET mapped_length_m = ST_Length(ST_UnaryUnion(geometry)::geography)
+            """
         )
 
 
@@ -90,7 +96,9 @@ def match_fires():
                 SELECT trail.id AS trail_id,
                        fire.id AS fire_id,
                        ST_Length(
-                           ST_Intersection(trail.geometry, fire.geometry)::geography
+                           ST_Intersection(
+                               ST_UnaryUnion(trail.geometry), fire.geometry
+                           )::geography
                        ) AS overlap_m
                 FROM trails_trail AS trail
                 JOIN trails_fire AS fire
@@ -102,9 +110,18 @@ def match_fires():
         return cursor.rowcount
 
 
+def split_walks():
+    """Done once here, because it is too slow to repeat on every page load."""
+    TrailSection.objects.all().delete()
+    for trail in Trail.objects.all():
+        TrailSection.objects.bulk_create(split_by_last_fire(trail))
+
+
 @transaction.atomic
 def load_all(walks, fires, walks_source, fires_source, fetched_at):
     """Load everything or nothing, so a failure never leaves half the data."""
     load_walks(walks, save_dataset(walks_source, fetched_at))
     repaired = load_fires(fires, save_dataset(fires_source, fetched_at))
-    return {"repaired_shapes": repaired, "crossings": match_fires()}
+    crossings = match_fires()
+    split_walks()
+    return {"repaired_shapes": repaired, "crossings": crossings}

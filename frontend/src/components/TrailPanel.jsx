@@ -17,10 +17,10 @@ export default function TrailPanel({
       <button className="link back" onClick={onBack}>
         All walks
       </button>
-      <h2>{trail.name}</h2>
+      <h1>{trail.name}</h1>
       <p className="trail-summary">{trailSummary(trail)}</p>
 
-      <h3>Fire history</h3>
+      <h2>Fire history</h2>
       {fires.isPending && <p className="note">Loading fires…</p>}
       {fires.isError && (
         <p className="note" role="alert">
@@ -38,7 +38,7 @@ export default function TrailPanel({
         />
       )}
 
-      <h3>Official details</h3>
+      <h2>Official details</h2>
       {detail.isPending && <p className="note">Loading details…</p>}
       {detail.isError && (
         <p className="note">
@@ -50,6 +50,14 @@ export default function TrailPanel({
         </p>
       )}
       {detail.data && <TrailFacts detail={detail.data} />}
+
+      <h2>Take it with you</h2>
+      <p>
+        <a href={`/api/trails/${trail.id}/gpx/`} download>
+          Download the track as a GPX file
+        </a>{" "}
+        for a GPS app or watch. It shows the mapped line only, not closures or hazards.
+      </p>
     </article>
   );
 }

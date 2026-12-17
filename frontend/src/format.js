@@ -16,6 +16,10 @@ export function formatDistance(metres) {
   return metres < 1000 ? `${metres} m` : `${(metres / 1000).toFixed(1)} km`;
 }
 
+export function formatPercent(percent) {
+  return percent < 1 ? "under 1%" : `${Math.round(percent)}%`;
+}
+
 const LONG_DATE = { day: "numeric", month: "long", year: "numeric" };
 
 export function formatDate(isoDate) {

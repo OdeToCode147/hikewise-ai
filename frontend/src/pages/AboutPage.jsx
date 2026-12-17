@@ -1,0 +1,63 @@
+import { Link } from "react-router";
+
+import Credits from "../components/Credits.jsx";
+
+export default function AboutPage() {
+  return (
+    <>
+      <main className="page">
+        <section>
+          <h1>About Hikewise</h1>
+          <p>
+            Hikewise shows the recorded fire history of walks in Victoria’s state
+            forests. Pick a walk on the <Link to="/map">map</Link> to see which fires
+            crossed it, how much of the track they covered, and what the official record
+            says about the walk.
+          </p>
+        </section>
+        <section>
+          <h2>Where the facts come from</h2>
+          <p>
+            Both sets of data are published by the Victorian Government:{" "}
+            <a href="https://discover.data.vic.gov.au/dataset/recreation-tracks">
+              Recreation Tracks
+            </a>{" "}
+            for the walks, and{" "}
+            <a href="https://discover.data.vic.gov.au/dataset/fire-history-scar-records-of-fires-across-victoria-showing-the-fire-scars">
+              Fire History Scar
+            </a>{" "}
+            for the fires.
+          </p>
+        </section>
+        <section>
+          <h2>How fires are matched to walks</h2>
+          <p>
+            Each walk is laid over each fire area, and the track inside is measured in
+            metres. If a fire covers less than 25 metres of track, it is left out,
+            because that is within the mapping error.
+          </p>
+          <p>
+            The colours show when each part of a track last burnt. Where fires overlap,
+            the newest one is shown. Planned burns count too.
+          </p>
+        </section>
+        <section>
+          <h2>What to be careful about</h2>
+          <p>
+            A fire area is an outline. It does not mean everything inside burnt. Old
+            records have gaps, and closure notices here can be out of date. Walks in
+            national parks are not included yet.
+          </p>
+        </section>
+        <section>
+          <h2>Who made it</h2>
+          <p>
+            This is a solo rebuild of a Monash University capstone project from 2025.
+            Credit for the original idea goes to the whole capstone team.
+          </p>
+        </section>
+      </main>
+      <Credits />
+    </>
+  );
+}

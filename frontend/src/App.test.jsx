@@ -2,21 +2,27 @@ import { jest } from "@jest/globals";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { BrowserRouter } from "react-router";
 
 import App from "./App.jsx";
 
 // Jest has no graphics card, so the map is checked in a real browser instead.
 jest.mock("./components/TrailMap.jsx", () => ({
   __esModule: true,
-  default: ({ fires, selectedFireId }) => (
-    <div data-testid="map" data-fires={fires.length} data-selected={selectedFireId} />
+  default: ({ trails, trailFires, selectedFireId }) => (
+    <div
+      data-testid="map"
+      data-trails={trails.length}
+      data-fires={trailFires.length}
+      data-selected={selectedFireId}
+    />
   ),
 }));
 
 function walk(id, name, extra = {}) {
   return {
     type: "Feature",
-    geometry: { type: "MultiLineString", coordinates: [[[143.2, -37.3]]] },
+    geometry: { type: "MultiLineString", coordinates: [[[143.2, -37.3], [143.3, -37.4]]] },
     properties: {
       id,
       name,
@@ -24,6 +30,7 @@ function walk(id, name, extra = {}) {
       stated_distance_km: 21,
       distance_basis: "return",
       closure_status: "",
+      last_fire: null,
       start: [143.2, -37.3],
       ...extra,
     },
@@ -39,6 +46,7 @@ const FIRES = [
     start_date: "2024-02-22",
     overlap_m: 18600,
     overlap_percent: 100,
+    burnt_track: { type: "LineString", coordinates: [[143.2, -37.3], [143.3, -37.4]] },
   },
   {
     id: "f2",
@@ -48,6 +56,7 @@ const FIRES = [
     start_date: null,
     overlap_m: 250,
     overlap_percent: 1.3,
+    burnt_track: { type: "LineString", coordinates: [[143.2, -37.3], [143.2, -37.4]] },
   },
 ];
 
@@ -65,15 +74,17 @@ const DETAIL = {
 let responses;
 
 beforeEach(() => {
-  window.history.replaceState(null, "", "/");
+  window.history.replaceState(null, "", "/map");
   responses = {
     "/api/trails/": {
       type: "FeatureCollection",
       features: [
-        walk("2250", "Beeripmo Walk"),
+        walk("2250", "Beeripmo Walk", { last_fire: 2024 }),
         walk("2122", "Grevillea Walk", { closure_status: "FULL CLOSURE" }),
       ],
     },
+    "/api/sections/": { type: "FeatureCollection", features: [] },
+    "/api/fires/": { type: "FeatureCollection", features: [] },
     "/api/trails/2250/fires/": { fires: FIRES },
     "/api/trails/2250/": DETAIL,
     "/api/trails/2122/fires/": { fires: [] },
@@ -89,7 +100,9 @@ function renderApp() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <App />
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
     </QueryClientProvider>,
   );
 }
@@ -173,7 +186,7 @@ test("missing details point to the official closures page", async () => {
 });
 
 test("a shared link opens the walk directly", async () => {
-  window.history.replaceState(null, "", "/?walk=2250");
+  window.history.replaceState(null, "", "/map?walk=2250");
   renderApp();
 
   expect(
@@ -187,4 +200,49 @@ test("a failed load says so and offers a retry", async () => {
 
   expect(await screen.findByRole("alert")).toHaveTextContent("could not be loaded");
   expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+});
+
+test("filters narrow the list and the map, and can be cleared", async () => {
+  renderApp();
+  await userEvent.selectOptions(await screen.findByLabelText("Last fire"), "none");
+
+  expect(screen.getByText(/Showing 1 of 2 walks/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Grevillea/ })).toBeInTheDocument();
+  expect(await screen.findByTestId("map")).toHaveAttribute("data-trails", "1");
+  expect(window.location.search).toBe("?fire=none");
+
+  await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(screen.getByText(/Showing 2 of 2 walks/)).toBeInTheDocument();
+});
+
+test("the homepage counts walks by last fire and links to them", async () => {
+  window.history.replaceState(null, "", "/");
+  renderApp();
+
+  await userEvent.click(
+    await screen.findByRole("link", { name: /No recorded fire 1 walk/ }),
+  );
+
+  expect(window.location.pathname + window.location.search).toBe("/map?fire=none");
+  expect(await screen.findByText(/Showing 1 of 2 walks/)).toBeInTheDocument();
+});
+
+test("searching from the homepage opens the map with that search", async () => {
+  window.history.replaceState(null, "", "/");
+  renderApp();
+
+  await userEvent.type(screen.getByLabelText("Find a walk"), "beer{Enter}");
+
+  expect(await screen.findByText(/Showing 1 of 2 walks/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Beeripmo/ })).toBeInTheDocument();
+});
+
+test("a walk offers its track as a GPX file", async () => {
+  renderApp();
+  await openWalk("Beeripmo");
+
+  expect(await screen.findByRole("link", { name: /GPX/ })).toHaveAttribute(
+    "href",
+    "/api/trails/2250/gpx/",
+  );
 });
