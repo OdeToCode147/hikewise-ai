@@ -22,11 +22,13 @@ services:
     environment:
       POSTGRES_HOST: db
       DATA_DIR: /data
+      SITE_DATA_DIR: /site-data
     ports:
       - "127.0.0.1:8010:8000"
     volumes:
       - ./backend:/app
       - ./data:/data
+      - ./frontend/public/data:/site-data
     depends_on:
       db:
         condition: service_healthy

@@ -1,2 +1,3 @@
 * text=auto eol=lf
 *.gz binary
+frontend/public/data/** -text linguist-generated

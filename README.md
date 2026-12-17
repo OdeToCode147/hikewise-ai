@@ -61,11 +61,27 @@ docker compose run --rm web pytest
 docker compose run --rm frontend npm test
 ```
 
+Only want to see the map? Its data is saved in this repository, so `npm ci` and `npm run dev` in `frontend` are enough. Questions need the full setup above.
+
+## How it is hosted
+
+```
+Browser --> Static site (pages, map data, GPX)        always awake
+        --> Server (questions only) --> Claude API     sleeps when quiet
+                   |
+                   +--> PostgreSQL (PostGIS, pgvector)
+```
+
+The map data only changes when it is reloaded, so it is served as plain files. The free server can take a minute to wake, but nobody has to wait for the map: opening a walk wakes the server, and a question asked too early is kept until it is ready.
+
+With the free plan's limits (512 MB of memory and a tenth of a CPU), the server used 330 MB and answered in about 11 seconds. Everything is described in [Terraform](infra).
+
 ## Built with
 
 - **Backend:** Django REST Framework, PostgreSQL with PostGIS and pgvector
 - **AI:** Claude Haiku 5.5 through the Anthropic Python SDK, bge-small for search
 - **Frontend:** React, Vite, Mapbox GL or MapLibre, TanStack Query
+- **Hosting:** Docker, Terraform, Render and Neon
 - **Tests:** pytest and Jest, run on every push
 
 ## How the agent works
@@ -95,7 +111,7 @@ Then our code, not the AI, applies these rules:
 - An answer with no sources at all is replaced with "I could not find an answer".
 - An answer that calls a walk safe is blocked.
 - Links to official warnings are always shown.
-- The agent stops after five rounds, and the app stops after 30 questions a day.
+- The agent stops after five rounds. The app stops after 8 questions a day from one visitor, and 30 a day in total.
 
 ## How good are the answers?
 

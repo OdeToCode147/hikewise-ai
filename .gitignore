@@ -22,3 +22,9 @@ data/raw/*/*
 # Private working notes
 PLAN.md
 evaluation-review.md
+
+# Terraform. State files hold passwords, so they must never be committed.
+.terraform/
+*.tfstate*
+*.tfvars
+!secrets.example.tfvars

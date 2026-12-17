@@ -76,18 +76,19 @@ let responses;
 beforeEach(() => {
   window.history.replaceState(null, "", "/map");
   responses = {
-    "/api/trails/": {
+    "/data/trails.json": {
       type: "FeatureCollection",
       features: [
         walk("2250", "Beeripmo Walk", { last_fire: 2024 }),
         walk("2122", "Grevillea Walk", { closure_status: "FULL CLOSURE" }),
       ],
     },
-    "/api/sections/": { type: "FeatureCollection", features: [] },
-    "/api/fires/": { type: "FeatureCollection", features: [] },
-    "/api/trails/2250/fires/": { fires: FIRES },
-    "/api/trails/2250/": DETAIL,
-    "/api/trails/2122/fires/": { fires: [] },
+    "/api/assistant/": { available: true },
+    "/data/sections.json": { type: "FeatureCollection", features: [] },
+    "/data/fires.json": { type: "FeatureCollection", features: [] },
+    "/data/trails/2250/fires.json": { fires: FIRES },
+    "/data/trails/2250/detail.json": DETAIL,
+    "/data/trails/2122/fires.json": { fires: [] },
   };
   global.fetch = jest.fn(async (path) => ({
     ok: path in responses,
@@ -195,7 +196,7 @@ test("a shared link opens the walk directly", async () => {
 });
 
 test("a failed load says so and offers a retry", async () => {
-  delete responses["/api/trails/"];
+  delete responses["/data/trails.json"];
   renderApp();
 
   expect(await screen.findByRole("alert")).toHaveTextContent("could not be loaded");
@@ -243,7 +244,7 @@ test("a walk offers its track as a GPX file", async () => {
 
   expect(await screen.findByRole("link", { name: /GPX/ })).toHaveAttribute(
     "href",
-    "/api/trails/2250/gpx/",
+    "/data/trails/2250/track.gpx",
   );
 });
 
@@ -311,14 +312,45 @@ test("a replaced answer is not marked, and still shows where to check", async ()
 });
 
 test("when the assistant is off, it says the rest still works", async () => {
-  const usual = global.fetch.getMockImplementation();
-  global.fetch.mockImplementation(async (path, options) =>
-    path === QUESTIONS
-      ? { ok: false, status: 503, json: async () => ({ reason: "not_set_up" }) }
-      : usual(path, options),
-  );
+  responses["/api/assistant/"] = { available: false };
   await askAboutBeeripmo("How long is it?");
 
   expect(await screen.findByText(/not switched on yet/)).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Fire history" })).toBeInTheDocument();
+});
+
+test("a question asked while the server wakes up is kept and then sent", async () => {
+  const usual = global.fetch.getMockImplementation();
+  let wake;
+  const awake = new Promise((resolve) => {
+    wake = resolve;
+  });
+  global.fetch.mockImplementation(async (path, options) => {
+    if (path === "/api/assistant/") await awake;
+    return usual(path, options);
+  });
+  responses[QUESTIONS] = {
+    outcome: "answered",
+    paragraphs: [[{ text: "It is 21 km.", sources: [] }]],
+    sources: [],
+    tools_used: [],
+  };
+  await askAboutBeeripmo("How long is it?");
+
+  expect(await screen.findByText(/waking up/)).toBeInTheDocument();
+  expect(global.fetch).not.toHaveBeenCalledWith(QUESTIONS, expect.anything());
+  wake();
+  expect(await screen.findByText("It is 21 km.")).toBeInTheDocument();
+});
+
+test("a visitor who reaches the limit is told when they can ask again", async () => {
+  const usual = global.fetch.getMockImplementation();
+  global.fetch.mockImplementation(async (path, options) =>
+    path === QUESTIONS
+      ? { ok: false, status: 429, json: async () => ({ reason: "visitor_limit" }) }
+      : usual(path, options),
+  );
+  await askAboutBeeripmo("How long is it?");
+
+  expect(await screen.findByText(/more tomorrow/)).toBeInTheDocument();
 });

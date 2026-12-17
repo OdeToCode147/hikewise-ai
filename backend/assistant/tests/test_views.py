@@ -1,6 +1,7 @@
 import anthropic
 import httpx2
 import pytest
+from django.core.cache import cache
 
 from assistant import views
 from assistant.agent import Result
@@ -17,6 +18,8 @@ def with_key(settings):
 
 @pytest.fixture(autouse=True)
 def no_real_calls(monkeypatch):
+    cache.clear()  # forget earlier visitors
+
     def fail(*args):
         raise AssertionError("This test should not ask Claude")
 
@@ -88,3 +91,34 @@ def test_empty_or_very_long_questions_are_rejected(
 @pytest.mark.django_db
 def test_unknown_walk_is_not_found(client):
     assert post(client).status_code == 404
+
+
+def test_one_visitor_cannot_use_up_every_question(
+    client, loaded_beeripmo, with_key, monkeypatch, settings
+):
+    settings.QUESTIONS_PER_VISITOR = "2/day"
+    monkeypatch.setattr(
+        views, "ask", lambda question, trail: Result(Answer("answered", [], []))
+    )
+
+    assert [post(client).status_code for _ in range(3)] == [200, 200, 429]
+    assert post(client).json() == {"reason": "visitor_limit"}
+    other = client.post(
+        URL,
+        {"question": "How long is it?"},
+        content_type="application/json",
+        REMOTE_ADDR="10.0.0.9",
+    )
+    assert other.status_code == 200
+
+
+def test_status_says_if_the_assistant_can_answer(client, documents, with_key, settings):
+    assert client.get("/api/assistant/").json() == {"available": True}
+
+    settings.ANTHROPIC_API_KEY = ""
+    assert client.get("/api/assistant/").json() == {"available": False}
+
+
+def test_health_check_works_without_the_database(client):
+    # pytest-django fails any test that touches the database without asking.
+    assert client.get("/api/health/").json() == {"ok": True}

@@ -56,7 +56,7 @@ export default function TrailPanel({
 
       <h2>Take it with you</h2>
       <p>
-        <a href={`/api/trails/${trail.id}/gpx/`} download>
+        <a href={`/data/trails/${trail.id}/track.gpx`} download={`${trail.name}.gpx`}>
           Download the track as a GPX file
         </a>{" "}
         for a GPS app or watch. It shows the mapped line only, not closures or hazards.

@@ -17,3 +17,7 @@ RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-smal
 ENV HF_HUB_OFFLINE=1
 
 COPY . .
+
+# One process, because each needs its own copy of the search model in memory.
+# Threads let it serve others while one question waits for the AI.
+CMD ["sh", "-c", "gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4 --timeout 120"]

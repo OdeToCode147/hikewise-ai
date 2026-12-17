@@ -7,17 +7,41 @@ from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 
 from trails.models import Trail
 
 from .agent import ask
-from .models import Question
+from .embeddings import get_model
+from .models import Passage, Question
 
 logger = logging.getLogger(__name__)
 
 
 class QuestionInput(serializers.Serializer):
     question = serializers.CharField(max_length=300)
+
+
+class VisitorLimit(AnonRateThrottle):
+    """Remembers visitors by IP address, in memory only, so nothing is stored."""
+
+    def get_rate(self):
+        return settings.QUESTIONS_PER_VISITOR
+
+
+@api_view(["GET"])
+def health(request):
+    """For the host's regular checks. It must not wake the database."""
+    return Response({"ok": True})
+
+
+@api_view(["GET"])
+def assistant_status(request):
+    """Called when someone opens a walk, so everything is awake before they ask."""
+    if not settings.ANTHROPIC_API_KEY:
+        return Response({"available": False})
+    get_model()
+    return Response({"available": Passage.objects.exists()})
 
 
 @api_view(["POST"])
@@ -32,6 +56,8 @@ def ask_about_trail(request, source_id):
     today = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
     if Question.objects.filter(asked_at__gte=today).count() >= settings.QUESTIONS_PER_DAY:
         return Response({"reason": "daily_limit"}, status=429)
+    if not VisitorLimit().allow_request(request, view=None):
+        return Response({"reason": "visitor_limit"}, status=429)
 
     # Saved before asking, so a failed question still counts towards the limit.
     record = Question.objects.create(outcome="error")
