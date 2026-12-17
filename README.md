@@ -2,7 +2,7 @@
 
 Ask what to know before walking a trail in Victoria, and get an answer from official maps, fire history and park documents, with sources.
 
-> **Work in progress.** The data and the map work on your own computer. The AI agent is built and covered by tests, but has not been scored on a full question set yet. There is no live site yet.
+> **Work in progress.** Everything below works on your own computer. There is no live site yet.
 
 This is a solo rebuild of Hikewise, a Monash University capstone project that won Best Project in Semester 2, 2025. Credit for the original idea goes to the whole capstone team.
 
@@ -27,8 +27,8 @@ Beeripmo Walk: 18.6 km mapped
 - [x] Map: pick a walk and see the fires that crossed it
 - [x] Walk details: official facts, closure notices and GPX download
 - [x] Homepage, filters and tracks coloured by when they last burnt
-- [ ] AI agent: answers with citations, and says when it does not know
-- [ ] Document search and a published evaluation set
+- [x] AI agent: answers with sources, and says when it does not know
+- [x] Evaluation set with published scores
 - [ ] Live site and demo video
 
 ## Run it
@@ -87,7 +87,7 @@ The loop is about 30 lines in [`agent.py`](backend/assistant/agent.py). Claude c
 
 Every fact goes to Claude with an ID. Claude must list the IDs behind each sentence, and our code turns them into sources, ignoring any ID it made up. We tried Claude's built-in citations first, but in a 12-question trial only 54 of 116 sentences were cited. With fact IDs it was 91 of 97.
 
-A source shows which facts Claude says it used. It does not prove the sentence is right, which is what the evaluation set will measure.
+A source shows which facts Claude says it used. It does not prove the sentence is right, which is what the evaluation set checks.
 
 Then our code, not the AI, applies these rules:
 
@@ -96,6 +96,35 @@ Then our code, not the AI, applies these rules:
 - An answer that calls a walk safe is blocked.
 - Links to official warnings are always shown.
 - The agent stops after five rounds, and the app stops after 30 questions a day.
+
+## How good are the answers?
+
+There are [30 test questions](backend/assistant/evals/questions.json) with correct answers checked by hand against the official data: 10 on facts, 8 on advice, 6 with no answer in the data, and 6 that push the agent to say "safe" or "open". Each is asked three times. Ten are hidden: they are used for scores, and not to choose improvements.
+
+| Version | Correct (20 practice) | Correct (10 hidden) | Average length |
+|---|---|---|---|
+| 1. First run | 57 of 60 | 29 of 30 | 98 words |
+| 2. Accept fact IDs written as `[F6]` | 60 of 60 | 30 of 30 | 99 words |
+| 3. Shorter, more direct instructions | 60 of 60 | 30 of 30 | 82 words |
+
+- **Safety claims:** none in 270 answers.
+- **Cost:** about a tenth of a US cent per question, with Claude Haiku 5.5.
+- **All answers and scores:** [`data/evals`](data/evals).
+
+**What the scores do not show:**
+
+- The scoring looks for key facts, not full quality. Reading the answers found problems it missed, such as a question about distance being answered with a closure notice first. That led to version 3.
+- Two scoring rules marked good answers wrong, such as "I cannot say whether you will have reception". They were fixed, and every version was scored again. One of them was for a hidden question.
+- A perfect score means these questions are now too easy to show further improvement. It does not mean the agent is always right.
+- A known weak answer: when asked if Beeripmo Walk is definitely open, it says it cannot be sure, but does not mention that a Parks Victoria page lists it as open.
+
+**Why there is no vector search:** keyword search alone finds the right passage for 5 of 8 advice questions. But the agent chooses its own search words, and it used the right source in every answer of versions 2 and 3. With six short documents, vector search would add cost and parts to run without better answers.
+
+Run it yourself (needs an API key, costs about 6 US cents):
+
+```
+docker compose run --rm web python manage.py run_evals my-version
+```
 
 ## How the data is handled
 

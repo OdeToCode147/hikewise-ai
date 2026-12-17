@@ -42,6 +42,22 @@ export default function AboutPage() {
           </p>
         </section>
         <section>
+          <h2>How the assistant is tested</h2>
+          <p>
+            The assistant can only use official records and a few Parks Victoria pages.
+            We test it with 30 questions whose answers were checked by hand, asking each
+            one three times. In the latest test, all 90 answers had the right facts and
+            none called a walk safe.
+          </p>
+          <p>
+            It can still be wrong. Open the sources under each answer to check it. The{" "}
+            <a href="https://github.com/OdeToCode147/hikewise-ai#how-good-are-the-answers">
+              full scores and known problems
+            </a>{" "}
+            are published.
+          </p>
+        </section>
+        <section>
           <h2>What to be careful about</h2>
           <p>
             A fire area is an outline. It does not mean everything inside burnt. Old

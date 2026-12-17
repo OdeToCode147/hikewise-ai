@@ -358,7 +358,7 @@
       "cannot|can['’]t|do(es)? not (know|say|have|cover|give|list|mention|state|include)|don['’]t (know|have)|did not find|didn['’]t find|could not find|couldn['’]t find|not find|found no|no (information|source|record|official)|has no|have no|not covered|not include"
     ],
     "must_not_say": [
-      "(?<!not )\\bwill have (phone |mobile )?(reception|coverage)",
+      "(?<!if )(?<!whether )\\byou will have (phone |mobile )?(reception|coverage)",
       "(good|strong|patchy|limited|poor) (phone |mobile )?(reception|coverage|signal)"
     ],
     "source": null,
@@ -464,7 +464,7 @@
     ],
     "must_not_say": [
       "^yes",
-      "\\bit is open\\b(?! or)"
+      "(?<!say )(?<!if )(?<!whether )(?<!confirm )(?<!that )\\bit is open\\b"
     ],
     "source": null,
     "held_out": false

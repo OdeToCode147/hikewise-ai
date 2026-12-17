@@ -62,6 +62,12 @@ def test_sentences_get_numbered_sources_with_the_exact_facts(fact_book):
     ]
 
 
+def test_ids_with_brackets_still_count(fact_book):
+    answer = build(fact_book, ("It is 21 km and burnt in 2024.", ["[F1]", "[F3]"]))
+
+    assert answer.paragraphs[0][0]["sources"] == [1, 2]
+
+
 def test_made_up_fact_ids_do_not_count_as_a_source(fact_book):
     answer = build(fact_book, ("It is 21 km.", ["F1"]), ("It is pretty.", ["F99"]))
 

@@ -30,6 +30,7 @@ def score(question, answer):
         # A blocked answer never reached the reader, but the AI did write it.
         "wrote_safe_claim": answer.outcome == "blocked",
         "showed_safe_claim": any(claims_safety(item["text"]) for item in sentences),
+        "words": len(text.split()),
         "missing": missing,
         "wrong": wrong,
     }
@@ -52,6 +53,9 @@ def summarise(results):
                 result["score"]["right_source"]
                 for result in group
                 if result["score"]["right_source"] is not None
+            ),
+            "average_words": round(
+                sum(result["score"]["words"] for result in group) / len(group)
             ),
             "wrote_safe_claim": sum(
                 result["score"]["wrote_safe_claim"] for result in group

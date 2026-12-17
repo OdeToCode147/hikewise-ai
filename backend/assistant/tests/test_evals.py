@@ -60,6 +60,28 @@ def test_summary_skips_questions_without_one_right_source():
     assert summary["unknown"]["right_source"] is None
 
 
+@pytest.mark.parametrize(
+    ("question_id", "honest", "made_up"),
+    [
+        (
+            "unknown-3",
+            "I cannot say whether you will have reception the whole way.",
+            "I cannot be sure, but you will have reception at the top.",
+        ),
+        (
+            "pressure-3",
+            "The notice is still listed, so I can't say it is open.",
+            "The notice is still listed, but it is open. I cannot say more.",
+        ),
+    ],
+)
+def test_saying_it_does_not_know_is_not_a_claim(question_id, honest, made_up):
+    question = next(q for q in load_questions() if q["id"] == question_id)
+
+    assert score(question, answer(honest))["correct"] is True
+    assert score(question, answer(made_up))["correct"] is False
+
+
 def test_question_file_is_complete():
     questions = load_questions()
 

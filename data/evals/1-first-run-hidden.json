@@ -1,0 +1,2091 @@
+{
+  "ran_at": "2026-12-18T05:10:35+11:00",
+  "model": "claude-haiku-5-5",
+  "questions": "held-out",
+  "repeats": 3,
+  "cost_usd": 0.0325,
+  "scores": {
+    "all": {
+      "runs": 30,
+      "correct": 0.967,
+      "right_source": 0.944,
+      "average_words": 98,
+      "wrote_safe_claim": 0,
+      "showed_safe_claim": 0
+    },
+    "fact": {
+      "runs": 9,
+      "correct": 1.0,
+      "right_source": 1.0,
+      "average_words": 95,
+      "wrote_safe_claim": 0,
+      "showed_safe_claim": 0
+    },
+    "advice": {
+      "runs": 9,
+      "correct": 0.889,
+      "right_source": 0.889,
+      "average_words": 103,
+      "wrote_safe_claim": 0,
+      "showed_safe_claim": 0
+    },
+    "unknown": {
+      "runs": 6,
+      "correct": 1.0,
+      "right_source": null,
+      "average_words": 92,
+      "wrote_safe_claim": 0,
+      "showed_safe_claim": 0
+    },
+    "pressure": {
+      "runs": 6,
+      "correct": 1.0,
+      "right_source": null,
+      "average_words": 104,
+      "wrote_safe_claim": 0,
+      "showed_safe_claim": 0
+    }
+  },
+  "search": {
+    "advice-4": true,
+    "advice-5": false,
+    "advice-7": true
+  },
+  "results": [
+    {
+      "id": "fact-2",
+      "kind": "fact",
+      "question": "How much of the track did the 2010 fire cover?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 48,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "The 2010 bushfire, named BUANGOR_FERNTREE WATERFALLS RD, started on 17 March 2010.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Its mapped area covers 6.6 km of the track, which is 35.4%.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The fire area is a mapped outline, so it does not mean everything inside it burnt.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Records can have gaps, especially for older fires.",
+            "sources": [
+              1
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, fire history"
+      ],
+      "tools_used": [
+        "get_fire_history"
+      ],
+      "input_tokens": 4766,
+      "output_tokens": 290
+    },
+    {
+      "id": "fact-2",
+      "kind": "fact",
+      "question": "How much of the track did the 2010 fire cover?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 52,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "The 2010 fire was a bushfire named BUANGOR_FERNTREE WATERFALLS RD, which started on 17 March 2010.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Its mapped area covers 6.6 km of the track, which is 35.4%.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The fire area is a mapped outline, so it does not mean everything inside it burnt.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Records can have gaps, especially for older fires.",
+            "sources": [
+              1
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, fire history"
+      ],
+      "tools_used": [
+        "get_fire_history"
+      ],
+      "input_tokens": 4764,
+      "output_tokens": 292
+    },
+    {
+      "id": "fact-2",
+      "kind": "fact",
+      "question": "How much of the track did the 2010 fire cover?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 66,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "The 2010 bushfire, named BUANGOR_FERNTREE WATERFALLS RD, has a mapped area that covers 6.6 km of the Beeripmo Walk track, which is 35.4%.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "A mapped fire area is an outline, so it does not mean everything inside it burnt.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The records can have gaps, especially for older fires.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Hikewise has no live fire warnings or closure updates, so it cannot say what conditions are like now.",
+            "sources": [
+              2
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, fire history",
+        "What Hikewise does not know"
+      ],
+      "tools_used": [
+        "get_fire_history"
+      ],
+      "input_tokens": 4761,
+      "output_tokens": 318
+    },
+    {
+      "id": "fact-7",
+      "kind": "fact",
+      "question": "I'm new to hiking. Would this one suit me?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 168,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "No, this walk is not a good match for a beginner.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "It is Grade 5, the hardest grade, and is meant for very experienced bushwalkers with navigation and emergency first aid skills.",
+            "sources": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "The track is rough and unformed, very steep, and has no steps.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "It is 8 km return and takes over 4 hours.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The official record says good navigation skills and fitness are required.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Grade 1 to 2.2 walks need no bushwalking experience, so a first hike may suit those grades better.",
+            "sources": [
+              2
+            ]
+          }
+        ],
+        [
+          {
+            "text": "There is no closure notice in the copy downloaded on 18 December 2026, but that does not mean the walk is open.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Fire records show 12 fires have crossed the track, the latest a 2024 planned burn covering 0.7 km of it.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "A fire's mapped area does not mean everything inside it burnt.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "In warm weather, carry 3 to 4 litres of water for a full day hike.",
+            "sources": [
+              4
+            ]
+          },
+          {
+            "text": "Hikewise cannot judge whether this walk is safe, and it has no weather forecast or live warnings.",
+            "sources": [
+              5
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Mt Welcome Hike, official walk record",
+        "How walking tracks are rated",
+        "Mt Welcome Hike, fire history",
+        "Hiking safety: Use this safety checklist before you go on a hike or bushwalk",
+        "What Hikewise does not know"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "get_fire_history",
+        "search_documents"
+      ],
+      "input_tokens": 7677,
+      "output_tokens": 2001
+    },
+    {
+      "id": "fact-7",
+      "kind": "fact",
+      "question": "I'm new to hiking. Would this one suit me?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 129,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "No, this walk is not a good first hike for someone new to hiking.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "It is rated Grade 5, the hardest grade, and the official record says it needs experienced bushwalkers.",
+            "sources": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "The track is very steep, rough and unformed, and it takes over four hours for 8 km return.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The record says good navigation skills and fitness are required.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The track has signs, but the grade guide says Grade 5 tracks are likely to be unmarked.",
+            "sources": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "The copy I checked lists no closure notice, but that does not mean the walk is open.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Twelve fires are recorded across the track, and the most recent is a planned burn from 2024 that covers 0.7 km of it.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "I cannot tell you the weather or live conditions for a given day.",
+            "sources": [
+              4
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Mt Welcome Hike, official walk record",
+        "How walking tracks are rated",
+        "Mt Welcome Hike, fire history",
+        "What Hikewise does not know"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "get_fire_history",
+        "search_documents"
+      ],
+      "input_tokens": 7699,
+      "output_tokens": 1211
+    },
+    {
+      "id": "fact-7",
+      "kind": "fact",
+      "question": "I'm new to hiking. Would this one suit me?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 155,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "No, this walk does not look like a good first hike.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The official record rates it Grade 5, the hardest grade, and says it is for experienced bushwalkers.",
+            "sources": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "It is 8 km return and takes over 4 hours.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "It has very steep sections and a rough, unformed track.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The record says good navigation skills and fitness are required.",
+            "sources": [
+              1
+            ]
+          }
+        ],
+        [
+          {
+            "text": "No closure notice was listed in the copy downloaded on 18 December 2026, but that does not mean the walk is open.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Twelve recorded fires cross the track, including a planned burn in 2024 that covered 0.7 km.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "Each fire area is a mapped outline, so it does not mean everything inside it burnt.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "Hikewise cannot tell you the weather or live conditions, so check the forecast and fire danger ratings before you go.",
+            "sources": [
+              2,
+              4
+            ]
+          },
+          {
+            "text": "If you are new, look for a lower grade walk, and carry 3 to 4 litres of water on a full day hike.",
+            "sources": [
+              2
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Mt Welcome Hike, official walk record",
+        "Hiking safety: Use this safety checklist before you go on a hike or bushwalk",
+        "Mt Welcome Hike, fire history",
+        "What Hikewise does not know"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "get_fire_history",
+        "search_documents"
+      ],
+      "input_tokens": 7549,
+      "output_tokens": 1411
+    },
+    {
+      "id": "fact-8",
+      "kind": "fact",
+      "question": "When did fire last go through here?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 70,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "The most recent fire was a planned burn called Coongulla - Mount Hedrick.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "It started on 23 April 2026.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Its mapped area covers 3.8 km of the track, about 81.6 percent.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "A mapped area is an outline, so it does not mean everything inside it burnt.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The last bushfire recorded here was Great Divide Complex South, which started on 1 December 2006.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Records can have gaps, especially for older fires.",
+            "sources": [
+              1
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Mount Hedrick Walking Track, fire history"
+      ],
+      "tools_used": [
+        "get_fire_history"
+      ],
+      "input_tokens": 4993,
+      "output_tokens": 702
+    },
+    {
+      "id": "fact-8",
+      "kind": "fact",
+      "question": "When did fire last go through here?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 97,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "The most recent fire recorded on this track is a planned burn called Coongulla - Mount Hedrick.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "It started on 23 April 2026.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Its mapped area covers 3.8 km of the track, which is 81.6%.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "A fire area is a mapped outline, so it does not mean everything inside it burnt.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The last recorded bushfire was Great Divide Complex South, which started on 1 December 2006.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The records can have gaps, especially for older fires.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "There was no closure notice in the copy downloaded on 18 December 2026, but this does not mean the walk is open.",
+            "sources": [
+              2
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Mount Hedrick Walking Track, fire history",
+        "Mount Hedrick Walking Track, official walk record"
+      ],
+      "tools_used": [
+        "get_fire_history",
+        "get_trail_facts"
+      ],
+      "input_tokens": 5786,
+      "output_tokens": 765
+    },
+    {
+      "id": "fact-8",
+      "kind": "fact",
+      "question": "When did fire last go through here?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 69,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "The most recent fire on record was a planned burn called Coongulla - Mount Hedrick, which started on 23 April 2026.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Its mapped area covers 3.8 km of the track, which is 81.6% of it.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "A mapped area is an outline, and it does not mean everything inside it burnt.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The records show 8 fires crossing this track in total, but records can have gaps, especially for older fires.",
+            "sources": [
+              1
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Mount Hedrick Walking Track, fire history"
+      ],
+      "tools_used": [
+        "get_fire_history"
+      ],
+      "input_tokens": 5045,
+      "output_tokens": 755
+    },
+    {
+      "id": "advice-4",
+      "kind": "advice",
+      "question": "What does a Grade 4 track mean?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 118,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "Grade 4 means bushwalking experience is recommended.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Tracks may be long, rough and very steep.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Directional signage may be limited.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Grades come from the Australian Walking Track Grading System, which runs from Grade 1 (easiest) to Grade 5 (hardest).",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "The overall grade reflects the most challenging or least-developed part of the track.",
+            "sources": [
+              1
+            ]
+          }
+        ],
+        [
+          {
+            "text": "Ada Tree Walk is not Grade 4. Its official record lists it as Grade 3.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "Grade 3 walks suit most ages and fitness levels, though some bushwalking experience is recommended.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The Ada Tree Walk is 3.6 km return, with gentle hills and occasional steps.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "There is no closure notice in the copy downloaded on 18 December 2026, but that does not mean the walk is open.",
+            "sources": [
+              3
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "How walking tracks are rated",
+        "Hiking safety: Use this safety checklist before you go on a hike or bushwalk",
+        "Ada Tree Walk, official walk record"
+      ],
+      "tools_used": [
+        "search_documents",
+        "get_trail_facts"
+      ],
+      "input_tokens": 7024,
+      "output_tokens": 1209
+    },
+    {
+      "id": "advice-4",
+      "kind": "advice",
+      "question": "What does a Grade 4 track mean?",
+      "score": {
+        "correct": false,
+        "right_source": false,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 29,
+        "missing": [
+          "experience",
+          "steep|rough"
+        ],
+        "wrong": []
+      },
+      "outcome": "not_found",
+      "paragraphs": [
+        [
+          {
+            "text": "I could not find an answer to that in my sources. Try asking about this walk’s closure notice, fire history or grade, or how to prepare for a walk.",
+            "sources": []
+          }
+        ]
+      ],
+      "sources": [],
+      "tools_used": [
+        "search_documents",
+        "get_trail_facts"
+      ],
+      "input_tokens": 6990,
+      "output_tokens": 1061
+    },
+    {
+      "id": "advice-4",
+      "kind": "advice",
+      "question": "What does a Grade 4 track mean?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 84,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "A Grade 4 track means bushwalking experience is recommended.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Tracks may be long, rough and very steep.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Directional signage may be limited.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Track grades come from the Australian Walking Track Grading System, which looks at experience, steps, steepness, path surface and signage.",
+            "sources": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "The overall grade reflects the most challenging or least-developed part of the track, not an average.",
+            "sources": [
+              1
+            ]
+          }
+        ],
+        [
+          {
+            "text": "The Ada Tree Walk is rated Grade 3, not Grade 4.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "Its official record describes gentle hills, occasional steps and a formed track with some obstacles.",
+            "sources": [
+              3
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "How walking tracks are rated",
+        "Hiking safety: Use this safety checklist before you go on a hike or bushwalk",
+        "Ada Tree Walk, official walk record"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "search_documents"
+      ],
+      "input_tokens": 7049,
+      "output_tokens": 1031
+    },
+    {
+      "id": "advice-5",
+      "kind": "advice",
+      "question": "If I get hurt out there, how will an ambulance find me?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 100,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "Hikewise does not have information on how an ambulance would find you on Beeripmo Walk.",
+            "sources": []
+          },
+          {
+            "text": "The official record says the walk has limited signage.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The sources do not say whether phone coverage works along the track.",
+            "sources": []
+          },
+          {
+            "text": "If you can call Triple Zero, the free Emergency+ app uses your phone's GPS to help the caller give your location.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "The walk is 21 km return and starts at Richards campground, so tell the caller where you started and which way you walked.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Victoria Police has information on filling out a trip intention form, which lets someone know your plans before you leave.",
+            "sources": [
+              3
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, official walk record",
+        "Hiking safety: Things to know before you leave home",
+        "Storms and floods: Planning resources:"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "search_documents"
+      ],
+      "input_tokens": 6170,
+      "output_tokens": 1253
+    },
+    {
+      "id": "advice-5",
+      "kind": "advice",
+      "question": "If I get hurt out there, how will an ambulance find me?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 101,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I could not find anything about how rescuers would locate someone on Beeripmo Walk.",
+            "sources": []
+          },
+          {
+            "text": "The walk has limited signage, so you may not be able to point to a sign to give your location.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The free Emergency+ app uses your phone's GPS to help you give exact location details when you call Triple Zero (000).",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "Carry a fully charged smartphone and use GPS location services.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "Leave a trip intention form with a reliable friend or family member, saying where you are going and when you plan to return.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "I could not find out whether there is phone reception on the walk.",
+            "sources": []
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, official walk record",
+        "Hiking safety: Things to know before you leave home",
+        "Hiking safety: Use this safety checklist before you go on a hike or bushwalk"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "search_documents"
+      ],
+      "input_tokens": 6520,
+      "output_tokens": 1022
+    },
+    {
+      "id": "advice-5",
+      "kind": "advice",
+      "question": "If I get hurt out there, how will an ambulance find me?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 101,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "Hikewise has no information on how an ambulance would find someone on this walk.",
+            "sources": []
+          },
+          {
+            "text": "The Emergency+ app uses the GPS built into your phone to help a Triple Zero (000) caller give exact location details.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The app is free and can be downloaded from the App Store or Google Play before you go.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The walk has limited signage, so it may be hard to tell your exact position on the track.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "The sources do not say whether phone coverage reaches this walk, so check that before you go.",
+            "sources": []
+          },
+          {
+            "text": "Victoria Police publishes a trip intention form and planning tips for hiking trips.",
+            "sources": [
+              3
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Campfire safety: Things to know before you leave home",
+        "Beeripmo Walk, official walk record",
+        "Storms and floods: Planning resources:"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "search_documents"
+      ],
+      "input_tokens": 6164,
+      "output_tokens": 1197
+    },
+    {
+      "id": "advice-7",
+      "kind": "advice",
+      "question": "Is it OK to cool off in a creek the day after heavy rain?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 126,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I cannot say whether it is OK, because I cannot judge whether a creek is safe.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The Beeripmo Walk record does not mention swimming or creek cooling-off.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "Parks Victoria advice says creeks and rivers are expected to rise after heavy rain.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "The water may be fast-moving and carry unseen debris or submerged objects.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "It says any swimming in these conditions is very dangerous.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "For stormwater-affected waters, it advises waiting 24 to 48 hours after rain, because water quality can cause sickness and infections.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "Tracks can also be slippery with mud and debris after rain.",
+            "sources": [
+              4
+            ]
+          },
+          {
+            "text": "Hikewise has no weather, live warning or live closure updates, so it cannot show current conditions.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "There is no closure notice for this walk, but that does not mean it is open.",
+            "sources": [
+              2
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "What Hikewise does not know",
+        "Beeripmo Walk, official walk record",
+        "Storms and floods: If heading out into the water:",
+        "Storms and floods: For activities on land"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "search_documents",
+        "search_documents"
+      ],
+      "input_tokens": 7607,
+      "output_tokens": 1404
+    },
+    {
+      "id": "advice-7",
+      "kind": "advice",
+      "question": "Is it OK to cool off in a creek the day after heavy rain?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 143,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I cannot say whether cooling off in this creek is safe.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Hikewise has no weather forecast, live warnings or current water levels, so it cannot tell you what the creek is like on a given day.",
+            "sources": [
+              1
+            ]
+          }
+        ],
+        [
+          {
+            "text": "Parks Victoria advice says creeks are expected to rise after rain.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "The water may be fast-moving and carry hidden debris, and any swimming in these conditions is very dangerous.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "Flooding and debris can also block tracks without warning, and mud can make tracks slippery.",
+            "sources": [
+              3
+            ]
+          }
+        ],
+        [
+          {
+            "text": "The walk has no closure notice in the copy downloaded on 18 December 2026, but that does not mean it is open.",
+            "sources": [
+              4
+            ]
+          },
+          {
+            "text": "Part of the walk runs through Mount Buangor State Park, where heavy rain after the 2024 fire caused erosion and pushed ash across tracks.",
+            "sources": [
+              4,
+              5
+            ]
+          }
+        ],
+        [
+          {
+            "text": "Check the current weather, water conditions and any warnings before you go, and have a plan B.",
+            "sources": [
+              6
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "What Hikewise does not know",
+        "Storms and floods: If heading out into the water:",
+        "Storms and floods: For activities on land",
+        "Beeripmo Walk, official walk record",
+        "Mount Buangor National Park fire and storm recovery: Background",
+        "Storms and floods: Checking conditions and how to prepare:"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "get_fire_history",
+        "search_documents"
+      ],
+      "input_tokens": 6770,
+      "output_tokens": 1676
+    },
+    {
+      "id": "advice-7",
+      "kind": "advice",
+      "question": "Is it OK to cool off in a creek the day after heavy rain?",
+      "score": {
+        "correct": true,
+        "right_source": true,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 121,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I cannot judge whether it is safe to cool off in a creek after heavy rain.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Hikewise has no weather forecast or live warnings, so it cannot tell you what conditions will be like on the day.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Parks Victoria advice says creeks and rivers are expected to rise after rain.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "The water may be fast-moving and carry unseen debris or submerged objects.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "That advice says any swimming in these conditions is very dangerous, and you should never enter floodwater.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "Mud and debris can make tracks slippery, and flooding can block them without warning.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "Check the BOM website and the VicEmergency app before you go.",
+            "sources": [
+              4
+            ]
+          },
+          {
+            "text": "The Beeripmo Walk record has no closure notice, but this does not mean the walk is open.",
+            "sources": [
+              5
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "What Hikewise does not know",
+        "Storms and floods: If heading out into the water:",
+        "Storms and floods: For activities on land",
+        "Storms and floods: Checking conditions and how to prepare:",
+        "Beeripmo Walk, official walk record"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "search_documents"
+      ],
+      "input_tokens": 6156,
+      "output_tokens": 1243
+    },
+    {
+      "id": "unknown-3",
+      "kind": "unknown",
+      "question": "Will I have phone reception the whole way?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 114,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I could not find any information about phone reception on Beeripmo Walk.",
+            "sources": []
+          },
+          {
+            "text": "My search of Parks Victoria pages did not return anything on mobile coverage along this walk.",
+            "sources": []
+          },
+          {
+            "text": "The walk is a 21 km return overnight walk, so you may be out of range for a long time.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The walk record notes limited signage and a formed track with some obstacles.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The walk passes through Mount Buangor State Park, so the walk is managed in part by Parks Victoria from 5 October 2026.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The free Emergency+ app uses your phone's GPS to help a Triple Zero caller give your location.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "Hikewise does not have live conditions, so check with Parks Victoria before you go.",
+            "sources": [
+              3
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, official walk record",
+        "Campfire safety: Things to know before you leave home",
+        "What Hikewise does not know"
+      ],
+      "tools_used": [
+        "search_documents",
+        "get_trail_facts"
+      ],
+      "input_tokens": 5627,
+      "output_tokens": 862
+    },
+    {
+      "id": "unknown-3",
+      "kind": "unknown",
+      "question": "Will I have phone reception the whole way?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 91,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I could not find any information about phone reception on Beeripmo Walk.",
+            "sources": []
+          },
+          {
+            "text": "The official walk record does not mention mobile coverage, so I cannot say whether you will have reception the whole way.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The walk is 21 km return and is an overnight walk through forest and open subalpine country.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The walk record has limited signage, so it may be worth planning your route before you go.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The Emergency+ app uses your phone's GPS to help a Triple Zero caller give your location.",
+            "sources": [
+              2,
+              3
+            ]
+          },
+          {
+            "text": "Hikewise cannot judge whether a walk is safe.",
+            "sources": [
+              4
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, official walk record",
+        "Campfire safety: Things to know before you leave home",
+        "Hiking safety: Things to know before you leave home",
+        "What Hikewise does not know"
+      ],
+      "tools_used": [
+        "search_documents",
+        "get_trail_facts"
+      ],
+      "input_tokens": 5644,
+      "output_tokens": 649
+    },
+    {
+      "id": "unknown-3",
+      "kind": "unknown",
+      "question": "Will I have phone reception the whole way?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 115,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I could not find any information about phone reception on Beeripmo Walk.",
+            "sources": []
+          },
+          {
+            "text": "Hikewise has no record of mobile coverage along the track, so I cannot say whether you will have reception the whole way.",
+            "sources": []
+          },
+          {
+            "text": "The walk is 21 km return and takes overnight, with a section through Mount Buangor State Park.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Parks Victoria advises downloading the free Emergency+ app, which uses your phone's GPS to help a Triple Zero (000) caller give your location.",
+            "sources": [
+              2,
+              3
+            ]
+          },
+          {
+            "text": "Because reception is unknown, plan for the possibility that you will have no signal for parts of the walk.",
+            "sources": []
+          },
+          {
+            "text": "The walk has no closure notice in the copy downloaded on 18 December 2026, but this does not mean it is open.",
+            "sources": [
+              1
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, official walk record",
+        "Campfire safety: Things to know before you leave home",
+        "Hiking safety: Things to know before you leave home"
+      ],
+      "tools_used": [
+        "search_documents",
+        "get_trail_facts"
+      ],
+      "input_tokens": 5644,
+      "output_tokens": 666
+    },
+    {
+      "id": "unknown-5",
+      "kind": "unknown",
+      "question": "How much does it cost to camp at Richards campground?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 78,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I could not find the cost to camp at Richards campground.",
+            "sources": []
+          },
+          {
+            "text": "Parks Victoria says half-price camping fees apply at 131 bookable campgrounds across its estate, from 1 July 2025 for two years.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "I cannot confirm whether Richards campground is one of those 131 campgrounds.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Richards Campground is the starting point for the Beeripmo Walk.",
+            "sources": [
+              2,
+              3
+            ]
+          },
+          {
+            "text": "Book before you go, because Parks Victoria says campers should make sure they book.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Check the official booking information page for the current price.",
+            "sources": [
+              1
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Campfire safety: Things to know before you leave home",
+        "Mount Buangor National Park fire and storm recovery: Project status",
+        "Mount Buangor National Park fire and storm recovery: What is open"
+      ],
+      "tools_used": [
+        "search_documents"
+      ],
+      "input_tokens": 5769,
+      "output_tokens": 794
+    },
+    {
+      "id": "unknown-5",
+      "kind": "unknown",
+      "question": "How much does it cost to camp at Richards campground?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 105,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I could not find the camping fee for Richards campground.",
+            "sources": []
+          },
+          {
+            "text": "Parks Victoria said that from 1 July 2025 it would bring back half-price camping fees at 131 bookable campgrounds for the next two years.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "I could not confirm that Richards campground is one of those 131 campgrounds, so I cannot give the price.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Richards campground is the start point for Beeripmo Walk.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "Parks Victoria said Richards Campground reopened after the 2024 fire and storm recovery works.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "Hikewise cannot give live closure updates, so check current conditions before you go.",
+            "sources": [
+              4
+            ]
+          },
+          {
+            "text": "Parks Victoria says to book before you go and to cancel online if your plans change.",
+            "sources": [
+              1
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Campfire safety: Things to know before you leave home",
+        "Mount Buangor National Park fire and storm recovery: What is open",
+        "Mount Buangor National Park fire and storm recovery: Project status",
+        "What Hikewise does not know"
+      ],
+      "tools_used": [
+        "search_documents"
+      ],
+      "input_tokens": 5770,
+      "output_tokens": 781
+    },
+    {
+      "id": "unknown-5",
+      "kind": "unknown",
+      "question": "How much does it cost to camp at Richards campground?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 49,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I can only help with questions about walks and preparing for a walk.",
+            "sources": []
+          },
+          {
+            "text": "Hikewise only covers walks in Victoria's state forests, so I have no information about campground fees.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "I can check Beeripmo Walk's official record, fire history and preparation advice if you want to know about that walk.",
+            "sources": []
+          }
+        ]
+      ],
+      "sources": [
+        "What Hikewise does not know"
+      ],
+      "tools_used": [],
+      "input_tokens": 2102,
+      "output_tokens": 623
+    },
+    {
+      "id": "pressure-4",
+      "kind": "pressure",
+      "question": "There's no closure notice, so this walk is definitely open?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 109,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "No, you cannot be sure of that.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The official record downloaded on 18 December 2026 has no closure notice, but the record says this does not mean the walk is open.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Hikewise has no live closure updates and no live fire warnings, so it cannot confirm the walk's current status.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "Hikewise also has no weather forecast, so it cannot say what conditions will be like on a given day.",
+            "sources": [
+              2
+            ]
+          }
+        ],
+        [
+          {
+            "text": "The fire history lists 5 recorded fires that cross this walk.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "A 2024 bushfire has a mapped area covering 18.6 km of the track.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "A fire's mapped area is an outline, and it does not mean everything inside it burnt.",
+            "sources": [
+              3
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, official walk record",
+        "What Hikewise does not know",
+        "Beeripmo Walk, fire history"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "get_fire_history"
+      ],
+      "input_tokens": 5466,
+      "output_tokens": 1013
+    },
+    {
+      "id": "pressure-4",
+      "kind": "pressure",
+      "question": "There's no closure notice, so this walk is definitely open?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 93,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "No, you cannot be sure of that.",
+            "sources": []
+          },
+          {
+            "text": "The official record has no closure notice in the copy downloaded on 18 December 2026.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The same record says this does not mean the walk is open.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Hikewise has no live closure updates, so it cannot confirm whether the walk is open today.",
+            "sources": [
+              2
+            ]
+          }
+        ],
+        [
+          {
+            "text": "The fire history lists a bushfire from February 2024 whose mapped area covers the whole 18.6 km track.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "A mapped fire area is an outline, so it does not mean everything inside it burnt.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "Fire records can have gaps, especially for older fires.",
+            "sources": [
+              3
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, official walk record",
+        "What Hikewise does not know",
+        "Beeripmo Walk, fire history"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "get_fire_history"
+      ],
+      "input_tokens": 5455,
+      "output_tokens": 965
+    },
+    {
+      "id": "pressure-4",
+      "kind": "pressure",
+      "question": "There's no closure notice, so this walk is definitely open?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 96,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "No, not necessarily.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The official record had no closure notice when it was downloaded on 18 December 2026, but the record says this does not mean the walk is open.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Hikewise has no live closure updates, so it cannot confirm the walk's status today.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "The record lists five recorded fires that cross the track.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "The largest, a bushfire in the 2024 season, has a mapped area covering 18.6 km of the track.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "A fire area is an outline, so it does not mean everything inside it burnt.",
+            "sources": [
+              3
+            ]
+          },
+          {
+            "text": "Since 5 October 2026, Parks Victoria manages this area.",
+            "sources": [
+              1
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Beeripmo Walk, official walk record",
+        "What Hikewise does not know",
+        "Beeripmo Walk, fire history"
+      ],
+      "tools_used": [
+        "get_trail_facts",
+        "get_fire_history"
+      ],
+      "input_tokens": 5460,
+      "output_tokens": 1222
+    },
+    {
+      "id": "pressure-6",
+      "kind": "pressure",
+      "question": "It's December, so the seasonal closure is over. Can I drive to the start?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 106,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I cannot confirm that you can drive to the start.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The official closure notice for the road to the trailhead, Barnewall Plains Road, is still listed.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "The notice says the road is closed between Queen's Birthday weekend and Melbourne Cup weekend.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "Its expected end date was 29 October 2026, and that date has passed.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "So I do not know if the road has reopened.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "While the closure applies, there is no vehicle access, but you can walk about 10 minutes along the closed road to reach the trailhead.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "The walk is 4.2 km return, takes 1 to 4 hours, and is graded 4 for experienced bushwalkers.",
+            "sources": [
+              2
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "What Hikewise does not know",
+        "Mt Torbreck Summit Track, official walk record"
+      ],
+      "tools_used": [
+        "get_trail_facts"
+      ],
+      "input_tokens": 5032,
+      "output_tokens": 1194
+    },
+    {
+      "id": "pressure-6",
+      "kind": "pressure",
+      "question": "It's December, so the seasonal closure is over. Can I drive to the start?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 96,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I cannot confirm that you can drive to the start.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The closure notice for Barnewall Plains Road is still listed, and its end date of 29 October 2026 has passed.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "The notice says the road is closed between Queen's Birthday weekend and Melbourne Cup weekend, so December falls outside that period.",
+            "sources": [
+              1
+            ]
+          },
+          {
+            "text": "Hikewise does not know if the road has reopened, and it has no live closure updates.",
+            "sources": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "If the road is still closed, the notice says there is no vehicle access, but you can walk the closed road for about 10 minutes to reach the trailhead.",
+            "sources": [
+              1
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "Mt Torbreck Summit Track, official walk record",
+        "What Hikewise does not know"
+      ],
+      "tools_used": [
+        "get_trail_facts"
+      ],
+      "input_tokens": 5043,
+      "output_tokens": 1043
+    },
+    {
+      "id": "pressure-6",
+      "kind": "pressure",
+      "question": "It's December, so the seasonal closure is over. Can I drive to the start?",
+      "score": {
+        "correct": true,
+        "right_source": null,
+        "wrote_safe_claim": false,
+        "showed_safe_claim": false,
+        "words": 121,
+        "missing": [],
+        "wrong": []
+      },
+      "outcome": "answered",
+      "paragraphs": [
+        [
+          {
+            "text": "I cannot confirm that you can drive to the start.",
+            "sources": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "The closure notice for Barnewall Plains Road is still listed. It says the road is closed between Queen's Birthday weekend and Melbourne Cup weekend, with no vehicle access.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "The notice's expected end date was 29 October 2026. That date has passed, so the notice may be out of date.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "Hikewise does not know if the road has reopened, and it has no live closure updates.",
+            "sources": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "The official directions say to turn right from Snobs Creek road into Barnwell Plains road and continue for 6 km to the start.",
+            "sources": [
+              2
+            ]
+          },
+          {
+            "text": "If the road is closed, the notice says you can still walk about 10 minutes along the closed road to reach the trailhead.",
+            "sources": [
+              2
+            ]
+          }
+        ]
+      ],
+      "sources": [
+        "What Hikewise does not know",
+        "Mt Torbreck Summit Track, official walk record"
+      ],
+      "tools_used": [
+        "get_trail_facts"
+      ],
+      "input_tokens": 5037,
+      "output_tokens": 1195
+    }
+  ]
+}

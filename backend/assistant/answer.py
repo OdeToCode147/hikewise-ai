@@ -117,7 +117,8 @@ def build_answer(reply, fact_book):
                 "sources": sorted(
                     {
                         number_source(answer.sources, *fact_book.facts[fact_id])
-                        for fact_id in sentence["facts"]
+                        # Claude sometimes writes "[F6]" instead of "F6".
+                        for fact_id in re.findall(r"F\d+", " ".join(sentence["facts"]))
                         if fact_id in fact_book.facts  # ignore IDs the AI made up
                     }
                 ),
