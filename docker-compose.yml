@@ -31,5 +31,19 @@ services:
       db:
         condition: service_healthy
 
+  frontend:
+    image: node:22-slim
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host"
+    environment:
+      API_URL: http://web:8000
+    ports:
+      - "127.0.0.1:5180:5180"
+    volumes:
+      - ./frontend:/app
+      # Keeps Linux packages apart from any installed on the laptop itself.
+      - node-modules:/app/node_modules
+
 volumes:
   db-data:
+  node-modules:

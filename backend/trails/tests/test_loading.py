@@ -1,44 +1,11 @@
-import gzip
-import json
 from datetime import date
-from pathlib import Path
 
 import pytest
-from django.utils import timezone
 
-from trails import sources
 from trails.fire_history import get_fire_history
-from trails.loading import load_all
 from trails.models import Fire, Trail
 
-BEERIPMO = Path(__file__).parent / "data" / "beeripmo.json.gz"
-
-# A straight walk running east for 0.1 degrees, which is about 8.8 km at 37.5°S.
-WALK_LINE = [[145.0, -37.5], [145.1, -37.5]]
-
-
-def load(walks, fires):
-    return load_all(walks, fires, sources.WALKS, sources.FIRES, timezone.now())
-
-
-@pytest.fixture
-def beeripmo():
-    with gzip.open(BEERIPMO, "rt", encoding="utf-8") as file:
-        return json.load(file)
-
-
-@pytest.fixture
-def make_walk(beeripmo):
-    properties = beeripmo["walks"][0]["properties"]
-
-    def make(serial_no="1", name="Test Walk"):
-        return {
-            "geometry": {"type": "MultiLineString", "coordinates": [WALK_LINE]},
-            "properties": {**properties, "serial_no": serial_no, "name": name},
-        }
-
-    return make
-
+from .conftest import load
 
 def make_fire(source_id, west, east, south=-37.6, north=-37.4, **properties):
     ring = [[west, south], [east, south], [east, north], [west, north], [west, south]]

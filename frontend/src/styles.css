@@ -1,0 +1,381 @@
+:root {
+  /* Greens come from the original Hikewise brand. */
+  --green: #065f46;
+  --green-bright: #10b981;
+  --green-tint: #e7f3ee;
+  --bushfire: #c2410c;
+  --burn: #6d4aa8;
+  --unknown: #57534e;
+  --ink: #17251f;
+  --ink-soft: #4b5d55;
+  --line: #d5dfda;
+  --paper: #ffffff;
+  --notice: #fef3c7;
+
+  /* Overpass is based on the lettering used on highway signs. */
+  --font: "Overpass Variable", "Segoe UI", sans-serif;
+  --gutter: 1.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 1rem/1.5 var(--font);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a,
+.link {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--green-bright);
+  outline-offset: 2px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Layout: panel on the left, map on the right */
+
+.app {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 26rem minmax(0, 1fr);
+  grid-template-areas: "masthead map" "panel map";
+  height: 100dvh;
+}
+
+.masthead {
+  grid-area: masthead;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.masthead h1 {
+  color: var(--green);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+  transform: translateY(0.1em);
+}
+
+.panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.map {
+  grid-area: map;
+  position: relative;
+  /* The base map is slightly see-through. */
+  background: var(--paper);
+}
+
+.note {
+  padding: 1rem 0;
+  color: var(--ink-soft);
+}
+
+.panel > .note {
+  padding-inline: var(--gutter);
+}
+
+.small,
+.credits {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+/* List of walks */
+
+.intro {
+  display: grid;
+  gap: 0.75rem;
+  padding: var(--gutter);
+}
+
+.intro h2 {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.intro label {
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
+.intro input {
+  width: 100%;
+  margin-top: -0.4rem;
+  padding: 0.7rem 0.8rem 0.6rem;
+  border: 2px solid var(--green);
+  border-radius: 4px;
+  background: var(--paper);
+}
+
+.trails,
+.fires,
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trails button {
+  display: grid;
+  width: 100%;
+  padding: 0.75rem var(--gutter);
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  transition: background-color 150ms ease-out;
+}
+
+.trails button:hover {
+  background: var(--green-tint);
+}
+
+.trails button:focus-visible {
+  outline-offset: -3px;
+}
+
+.trail-name {
+  font-weight: 700;
+}
+
+.trail-summary {
+  color: var(--ink-soft);
+}
+
+.tag {
+  justify-self: start;
+  margin-top: 0.3rem;
+  padding: 0.15rem 0.5rem 0.05rem;
+  border-radius: 3px;
+  background: var(--notice);
+  font-size: 0.875rem;
+}
+
+/* One walk */
+
+.trail {
+  display: grid;
+  gap: 0.5rem;
+  padding: var(--gutter);
+}
+
+.back {
+  justify-self: start;
+}
+
+.trail h2 {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.trail h3 {
+  margin-top: 1.25rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+/* The fire timeline is the main feature, so it gets the strongest type. */
+
+.bushfire {
+  --fire: var(--bushfire);
+}
+
+.burn {
+  --fire: var(--burn);
+}
+
+.unknown {
+  --fire: var(--unknown);
+}
+
+.fire {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  column-gap: 1rem;
+  width: 100%;
+  padding: 0.9rem 0.5rem 0.8rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  transition: background-color 150ms ease-out;
+}
+
+.fire > * {
+  grid-column: 2;
+}
+
+.fire:hover {
+  background: var(--green-tint);
+}
+
+.fire[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--fire) 12%, var(--paper));
+}
+
+.fire .fire-year {
+  grid-column: 1;
+  grid-row: 1 / span 5;
+  color: var(--fire);
+  font-size: 1.9rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.fire-type {
+  font-weight: 700;
+}
+
+.fire-name {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+.fire-bar {
+  height: 8px;
+  margin: 0.4rem 0 0.3rem;
+  background: var(--line);
+}
+
+.fire-bar span {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+  background: var(--fire);
+}
+
+.fire-date {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.closure {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.9rem 1rem;
+  background: var(--notice);
+}
+
+.facts {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.credits {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: var(--gutter);
+  border-top: 1px solid var(--line);
+}
+
+.legend {
+  position: absolute;
+  bottom: 2.25rem;
+  left: 1rem;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.6rem 0.8rem 0.5rem;
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 0.875rem;
+}
+
+.legend li::before {
+  content: "";
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.5rem;
+  border: 2px solid var(--fire);
+  background: color-mix(in srgb, var(--fire) 30%, transparent);
+  vertical-align: -0.1rem;
+}
+
+/* Phones: map on top, panel below */
+
+@media (max-width: 800px) {
+  .app {
+    grid-template: auto 36dvh auto / minmax(0, 1fr);
+    grid-template-areas: "masthead" "map" "panel";
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .panel {
+    overflow: visible;
+  }
+
+  /* Stays in view, so choosing a fire further down still shows on the map. */
+  .map {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  :root {
+    --gutter: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

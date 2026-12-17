@@ -2,11 +2,13 @@
 
 Ask what to know before walking a trail in Victoria, and get an answer from official maps, fire history and park documents, with sources.
 
-> **Work in progress.** The data stage is finished. The map, the AI agent and the live site are not built yet.
+> **Work in progress.** The data and the map work on your own computer. The AI agent and the live site are not built yet.
 
 This is a solo rebuild of Hikewise, a Monash University capstone project that won Best Project in Semester 2, 2025. Credit for the original idea goes to the whole capstone team.
 
 ## What works today
+
+![Beeripmo Walk on the map, inside the area of the 2024 bushfire](docs/map.jpg)
 
 The app downloads 194 state forest walks and the 2,516 fire shapes around them, then works out which fires crossed each walk.
 
@@ -22,7 +24,8 @@ Beeripmo Walk: 18.6 km mapped
 ## Roadmap
 
 - [x] Data: walks, fire history and overlap matching
-- [ ] Map: pick a walk and see the fires that crossed it
+- [x] Map: pick a walk and see the fires that crossed it
+- [ ] Walk details: official facts and closure notices
 - [ ] AI agent: answers with citations, and says when it does not know
 - [ ] Document search and a published evaluation set
 - [ ] Live site and demo video
@@ -38,8 +41,10 @@ You need Docker.
 docker compose run --rm web python manage.py migrate
 docker compose run --rm web python manage.py fetch_data
 docker compose run --rm web python manage.py load_data
-docker compose run --rm web python manage.py show_fire_history "Beeripmo Walk"
+docker compose up
 ```
+
+Then open [http://localhost:5180](http://localhost:5180).
 
 The download is about 10 MB and takes about two minutes.
 
@@ -47,7 +52,14 @@ Run the tests:
 
 ```
 docker compose run --rm web pytest
+docker compose run --rm frontend npm test
 ```
+
+## Built with
+
+- **Backend:** Django REST Framework, PostgreSQL with PostGIS
+- **Frontend:** React, Vite, MapLibre, TanStack Query
+- **Tests:** pytest and Jest, run on every push
 
 ## How the data is handled
 
@@ -63,6 +75,7 @@ This project does not know current warnings, weather or closures, and it never s
 
 ## Data credits
 
+- Base map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 - [Recreation Tracks](https://discover.data.vic.gov.au/dataset/recreation-tracks) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [Fire History Scar](https://discover.data.vic.gov.au/dataset/fire-history-scar-records-of-fires-across-victoria-showing-the-fire-scars) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
