@@ -91,10 +91,10 @@ class PhotoAdmin(admin.ModelAdmin):
 
     @admin.action(description="Ask Pl@ntNet again")
     def identify_again(self, request, photos):
-        for photo in photos.filter(identified=False):
+        for photo in photos.filter(sightings=None):
             identify(photo, photo.image.open("rb").read())
             publish(photo)
-        self.message_user(request, "Done. Photos that already had an answer were skipped.")
+        self.message_user(request, "Done. Photos that already have a plant name were skipped.")
 
     def save_model(self, request, photo, form, change):
         super().save_model(request, photo, form, change)

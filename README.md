@@ -69,7 +69,7 @@ Only want to see the map? Its data is saved in this repository, so `npm ci` and 
 
 ## Community photos
 
-Anyone can share a photo of a walk without an account. [Pl@ntNet](https://my.plantnet.org/) suggests which plant it shows, and [VicFlora](https://vicflora.rbg.vic.gov.au/) says whether that plant is native, introduced or threatened in Victoria. The state's weed list says how much harm it can do.
+Anyone can share a photo of a walk without an account. [Pl@ntNet](https://my.plantnet.org/) suggests which plant it shows, and [VicFlora](https://vicflora.rbg.vic.gov.au/) says whether that plant is native, introduced or threatened in Victoria. The state's weed list says how much harm it can do. Pl@ntNet expects close-ups, so a wide photo that shows enough green is also checked in six pieces, and only names that match at least 30% are kept.
 
 - **Nothing is public until a person approves it** on the private review page at `/admin/`. Create a login with `docker compose run --rm web python manage.py createsuperuser`.
 - **Rare plants never show where they are.** If any suggestion may be a threatened plant, the map marker and section are left out, because a location can lead people to dig plants up.

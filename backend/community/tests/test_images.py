@@ -3,7 +3,7 @@ import io
 import pytest
 from PIL import Image
 
-from community.images import MAX_SIDE, BadImage, clean_image
+from community.images import BadImage, MAX_SIDE, clean_image, cut_into_pieces
 
 from .conftest import make_jpeg
 
@@ -36,3 +36,26 @@ def test_huge_photos_are_refused_before_they_fill_the_memory(monkeypatch):
 
     with pytest.raises(BadImage, match="too large"):
         clean_image(make_jpeg())
+
+
+def solid(colour, size=(1200, 1500)):
+    output = io.BytesIO()
+    Image.new("RGB", size, colour).save(output, "JPEG")
+    return output.getvalue()
+
+
+def test_green_scenery_is_cut_into_six_pieces():
+    upright, wide = solid("green"), solid("green", size=(1500, 1200))
+
+    for photo, size in [(upright, (600, 500)), (wide, (500, 600))]:
+        pieces = [Image.open(io.BytesIO(piece)) for piece in cut_into_pieces(photo)]
+        assert [piece.size for piece in pieces] == [size] * 6
+
+
+@pytest.mark.parametrize("colour", ["skyblue", "white", "saddlebrown", "navy"])
+def test_photos_without_much_green_are_not_cut(colour):
+    assert cut_into_pieces(solid(colour)) == []
+
+
+def test_small_photos_are_not_cut():
+    assert cut_into_pieces(solid("green", size=(500, 751))) == []
