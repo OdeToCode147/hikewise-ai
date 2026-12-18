@@ -8,6 +8,10 @@ export default defineConfig({
     // Windows folders shared with Docker do not report file changes.
     watch: { usePolling: true },
     proxy: {
+      "/photos": {
+        target: process.env.API_URL ?? "http://localhost:8010",
+        changeOrigin: false,
+      },
       "/api": {
         target: process.env.API_URL ?? "http://localhost:8010",
         // Keep "localhost" as the host name, which Django already allows.

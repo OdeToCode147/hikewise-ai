@@ -7,8 +7,8 @@ from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
 
+from config.visitors import VisitorLimit
 from trails.models import Trail
 
 from .agent import ask
@@ -20,20 +20,6 @@ logger = logging.getLogger(__name__)
 
 class QuestionInput(serializers.Serializer):
     question = serializers.CharField(max_length=300)
-
-
-class VisitorLimit(AnonRateThrottle):
-    """Remembers visitors by IP address, in memory only, so nothing is stored."""
-
-    def get_rate(self):
-        return settings.QUESTIONS_PER_VISITOR
-
-    def get_ident(self, request):
-        """The visitor's address is the first one in this header. The rest are the
-        host's own machines, which change on every request. Someone could fake the
-        header to get more questions, but QUESTIONS_PER_DAY still stops them."""
-        forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-        return forwarded.split(",")[0].strip() or request.META["REMOTE_ADDR"]
 
 
 @api_view(["GET"])
@@ -63,7 +49,7 @@ def ask_about_trail(request, source_id):
     today = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
     if Question.objects.filter(asked_at__gte=today).count() >= settings.QUESTIONS_PER_DAY:
         return Response({"reason": "daily_limit"}, status=429)
-    if not VisitorLimit().allow_request(request, view=None):
+    if not VisitorLimit("questions", settings.QUESTIONS_PER_VISITOR).allows(request):
         return Response({"reason": "visitor_limit"}, status=429)
 
     # Saved before asking, so a failed question still counts towards the limit.

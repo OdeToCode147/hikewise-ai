@@ -25,11 +25,16 @@ export function useAssistant() {
   return useQuery(ASSISTANT);
 }
 
+/** Waits until the server is awake, whether or not the assistant is switched on. */
+export function wakeServer(queryClient) {
+  return queryClient.ensureQueryData(ASSISTANT);
+}
+
 export function useAskQuestion(trailId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (question) => {
-      const { available } = await queryClient.ensureQueryData(ASSISTANT);
+      const { available } = await wakeServer(queryClient);
       if (!available) throw new Error("not_set_up");
       const response = await fetch(`/api/trails/${trailId}/questions/`, {
         method: "POST",

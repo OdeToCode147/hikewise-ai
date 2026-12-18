@@ -28,3 +28,6 @@ evaluation-review.md
 *.tfstate*
 *.tfvars
 !secrets.example.tfvars
+
+# Photos people upload are private.
+data/photos/

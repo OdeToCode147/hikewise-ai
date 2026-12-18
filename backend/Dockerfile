@@ -17,6 +17,9 @@ RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-smal
 ENV HF_HUB_OFFLINE=1
 
 COPY . .
+# The review page needs its styles. Any key works here, because nothing is stored.
+RUN DJANGO_SECRET_KEY=build POSTGRES_DB=- POSTGRES_USER=- POSTGRES_PASSWORD=- \
+    python manage.py collectstatic --noinput
 
 # One process, because each needs its own copy of the search model in memory.
 # Threads let it serve others while one question waits for the AI.

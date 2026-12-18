@@ -4,6 +4,7 @@ import { Link, NavLink, Route, Routes, useLocation } from "react-router";
 import AboutPage from "./pages/AboutPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import MapPage from "./pages/MapPage.jsx";
+import MyPhotoPage from "./pages/MyPhotoPage.jsx";
 
 function NotFound() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/map" element={<MapPage />} />
+        <Route path="/photo/:id" element={<MyPhotoPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

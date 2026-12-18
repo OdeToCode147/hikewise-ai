@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useAllFires, useSections, useTrailFires, useTrails } from "../api.js";
@@ -6,6 +6,7 @@ import Credits from "../components/Credits.jsx";
 import TrailList from "../components/TrailList.jsx";
 import TrailPanel from "../components/TrailPanel.jsx";
 import { readFilters, trailMatches } from "../filters.js";
+import { useGallery } from "../photoApi.js";
 
 // Map libraries are large, so the homepage does not have to wait for one.
 const TrailMap = lazy(() => import("../components/TrailMap.jsx"));
@@ -15,6 +16,7 @@ export default function MapPage() {
   const [params, setParams] = useSearchParams();
   const [fireId, setFireId] = useState(null);
   const [showFires, setShowFires] = useState(true);
+  const [photoId, setPhotoId] = useState(null);
 
   const trailId = params.get("walk");
   const filters = readFilters(params);
@@ -22,6 +24,11 @@ export default function MapPage() {
   const trails = useTrails();
   const sections = useSections();
   const trailFires = useTrailFires(trailId);
+  const gallery = useGallery();
+  const trailPhotos = useMemo(
+    () => gallery.data?.filter((photo) => photo.trail_id === trailId),
+    [gallery.data, trailId],
+  );
 
   const all = trails.data?.features ?? [];
   const selected = all.find((trail) => trail.properties.id === trailId);
@@ -37,6 +44,7 @@ export default function MapPage() {
 
   function chooseTrail(id) {
     setFireId(null);
+    setPhotoId(null);
     setParam("walk", id);
   }
 
@@ -63,6 +71,9 @@ export default function MapPage() {
               fires={trailFires}
               selectedFireId={fireId}
               onSelectFire={setFireId}
+              photos={{ ...gallery, data: trailPhotos }}
+              openPhotoId={photoId}
+              onOpenPhoto={setPhotoId}
               onBack={() => chooseTrail(null)}
             />
           ) : (
@@ -85,6 +96,8 @@ export default function MapPage() {
           selectedTrail={selected}
           trailFires={selected ? (trailFires.data?.fires ?? []) : []}
           allFires={allFires.data}
+          photos={trailPhotos}
+          onOpenPhoto={setPhotoId}
           selectedFireId={fireId}
           fireAgeId={filters.fire}
           showFires={showFires}

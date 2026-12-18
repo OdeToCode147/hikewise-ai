@@ -84,6 +84,7 @@ beforeEach(() => {
       ],
     },
     "/api/assistant/": { available: true },
+    "/photos/gallery.json": { photos: [] },
     "/data/sections.json": { type: "FeatureCollection", features: [] },
     "/data/fires.json": { type: "FeatureCollection", features: [] },
     "/data/trails/2250/fires.json": { fires: FIRES },

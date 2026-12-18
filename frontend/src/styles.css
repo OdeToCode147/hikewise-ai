@@ -554,6 +554,210 @@ select {
   clip-path: inset(50%);
 }
 
+/* Community photos */
+
+.photo-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.5rem 0;
+}
+
+.photo-filters label {
+  flex: 1 1 9rem;
+  font-weight: 700;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photos button {
+  display: grid;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.photos img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+  background: var(--line);
+  object-fit: cover;
+}
+
+.share-box {
+  margin-top: 0.75rem;
+  padding: 0.8rem 1rem 0.7rem;
+  border: 2px solid var(--green);
+  border-radius: 4px;
+}
+
+.share-box summary {
+  color: var(--green);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.share,
+.share-result {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+
+.share > label:not(.tick) {
+  display: grid;
+  gap: 0.2rem;
+  font-weight: 700;
+}
+
+.share input:not([type="checkbox"]),
+.share textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem 0.45rem;
+  border: 2px solid var(--green);
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--paper);
+  font: inherit;
+  font-weight: 400;
+}
+
+.tick {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.share button[type="submit"] {
+  justify-self: start;
+  padding: 0.6rem 1.1rem 0.5rem;
+  border: 0;
+  border-radius: 4px;
+  color: var(--paper);
+  background: var(--green);
+  font-weight: 700;
+}
+
+.share button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.share-preview {
+  max-width: 100%;
+  max-height: 16rem;
+  border-radius: 4px;
+}
+
+.share-result h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.share-result > .link {
+  justify-self: start;
+}
+
+.problem {
+  padding: 0.6rem 0.8rem 0.5rem;
+  background: #fde8e4;
+}
+
+.photo-dialog {
+  width: min(46rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink);
+}
+
+.photo-dialog::backdrop {
+  background: rgb(4 34 26 / 0.75);
+}
+
+.photo-dialog > div {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.photo-dialog .link {
+  justify-self: end;
+}
+
+.photo-dialog img {
+  width: 100%;
+  max-height: 60dvh;
+  background: var(--line);
+  object-fit: contain;
+}
+
+.plant {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.plant-score {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.plant-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.plant-tag {
+  padding: 0.15rem 0.5rem 0.05rem;
+  border-radius: 3px;
+  background: var(--line);
+  font-size: 0.875rem;
+}
+
+.plant-tag.threatened {
+  color: #ffffff;
+  background: #9f1239;
+}
+
+.plant-tag.introduced {
+  background: var(--notice);
+}
+
+.plant-tag.native {
+  color: #ffffff;
+  background: var(--green);
+}
+
+.votes button {
+  padding: 0.25rem 0.8rem 0.15rem;
+  border: 2px solid var(--green);
+  border-radius: 4px;
+  color: var(--green);
+  background: var(--paper);
+  font-weight: 700;
+}
+
+.votes button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--green);
+}
+
 /* The fire timeline is the main feature, so it gets the strongest type. */
 
 .fire {

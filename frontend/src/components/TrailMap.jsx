@@ -16,7 +16,10 @@ const VICTORIA = [
 ];
 const EMPTY = { type: "FeatureCollection", features: [] };
 const ROUND = { "line-cap": "round", "line-join": "round" };
-const CLICKABLE = ["trail-starts", "track-touch-area"];
+// Purple, because the fire colours and the unburnt blue are already taken.
+const PHOTO = "#6d28d9";
+const NO_PHOTOS = [];
+const CLICKABLE = ["photos", "trail-starts", "track-touch-area"];
 
 function collection(features) {
   return { type: "FeatureCollection", features };
@@ -39,6 +42,8 @@ export default function TrailMap({
   selectedTrail,
   trailFires,
   allFires = EMPTY,
+  photos = NO_PHOTOS,
+  onOpenPhoto,
   selectedFireId,
   fireAgeId,
   showFires,
@@ -64,6 +69,21 @@ export default function TrailMap({
         })),
       ),
     [trails],
+  );
+
+  // Photos of plants that may be rare have no location, so they are never here.
+  const photoPoints = useMemo(
+    () =>
+      collection(
+        photos
+          .filter((photo) => photo.location)
+          .map((photo) => ({
+            type: "Feature",
+            geometry: { type: "Point", coordinates: photo.location },
+            properties: { photo: photo.id },
+          })),
+      ),
+    [photos],
   );
 
   const tracks = useMemo(() => {
@@ -120,13 +140,18 @@ export default function TrailMap({
         interactiveLayerIds={loaded ? CLICKABLE : []}
         cursor={hovered ? "pointer" : "grab"}
         onMouseMove={({ features, lngLat }) => {
+          if (features?.[0]?.properties.photo) {
+            setHovered({ lngLat });
+            return;
+          }
           const id = features?.[0]?.properties.id;
           const trail = id && trails.find(({ properties }) => properties.id === id);
           setHovered(trail ? { trail: trail.properties, lngLat } : null);
         }}
         onMouseOut={() => setHovered(null)}
         onClick={({ features }) => {
-          const id = features?.[0]?.properties.id;
+          const { photo, id } = features?.[0]?.properties ?? {};
+          if (photo) onOpenPhoto(photo);
           if (!id) return;
           setHovered(null); // the map moves away from under the label
           onSelectTrail(id);
@@ -214,6 +239,19 @@ export default function TrailMap({
           />
         </Source>
 
+        <Source id="photos" type="geojson" data={photoPoints}>
+          <Layer
+            id="photos"
+            type="circle"
+            paint={{
+              "circle-radius": 8,
+              "circle-color": PHOTO,
+              "circle-stroke-color": "#ffffff",
+              "circle-stroke-width": 3,
+            }}
+          />
+        </Source>
+
         {hovered && (
           <Popup
             longitude={hovered.lngLat.lng}
@@ -222,11 +260,17 @@ export default function TrailMap({
             closeOnClick={false}
             offset={14}
           >
-            <strong>{hovered.trail.name}</strong>
-            <br />
-            {hovered.trail.last_fire
-              ? `Last recorded fire: ${hovered.trail.last_fire}`
-              : "No recorded fire"}
+            {hovered.trail ? (
+              <>
+                <strong>{hovered.trail.name}</strong>
+                <br />
+                {hovered.trail.last_fire
+                  ? `Last recorded fire: ${hovered.trail.last_fire}`
+                  : "No recorded fire"}
+              </>
+            ) : (
+              "Community photo"
+            )}
           </Popup>
         )}
       </Map>
@@ -240,6 +284,12 @@ export default function TrailMap({
               {age.label}
             </li>
           ))}
+          {photoPoints.features.length > 0 && (
+            <li>
+              <span className="dot" style={{ background: PHOTO }} />
+              Community photo
+            </li>
+          )}
         </ul>
         <label>
           <input

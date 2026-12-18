@@ -1,11 +1,14 @@
 anthropic>=2.22,<3
 beautifulsoup4>=4.13,<5
+django-storages[s3]>=1.14,<2
 Django>=5.2,<5.3
 djangorestframework>=3.16,<4
 fastembed>=0.10,<0.11
 gunicorn>=23,<26
 pgvector>=0.3,<1
+pillow>=11
 psycopg[binary]>=3.2,<4
 pytest-django>=4.9,<5
 pytest>=8,<9
 requests>=2.32,<3
+whitenoise>=6.7,<7

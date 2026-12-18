@@ -2,6 +2,7 @@ import { useTrailDetail } from "../api.js";
 import { trailSummary } from "../format.js";
 import AskQuestion from "./AskQuestion.jsx";
 import FireHistory from "./FireHistory.jsx";
+import PhotoGallery from "./PhotoGallery.jsx";
 import TrailFacts from "./TrailFacts.jsx";
 
 export default function TrailPanel({
@@ -9,6 +10,9 @@ export default function TrailPanel({
   fires,
   selectedFireId,
   onSelectFire,
+  photos,
+  openPhotoId,
+  onOpenPhoto,
   onBack,
 }) {
   const detail = useTrailDetail(trail.id);
@@ -40,6 +44,13 @@ export default function TrailPanel({
           onSelect={onSelectFire}
         />
       )}
+
+      <PhotoGallery
+        trail={trail}
+        photos={photos}
+        openId={openPhotoId}
+        onOpen={onOpenPhoto}
+      />
 
       <h2>Official details</h2>
       {detail.isPending && <p className="note">Loading details…</p>}

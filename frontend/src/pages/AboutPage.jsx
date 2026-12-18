@@ -58,6 +58,22 @@ export default function AboutPage() {
           </p>
         </section>
         <section>
+          <h2>Community photos</h2>
+          <p>
+            Anyone can share a photo of a walk. A person checks every photo before others
+            can see it. We remove hidden details from the file, such as where it was taken,
+            and never show the place if the plant may be rare.
+          </p>
+          <p>
+            The image-based plant species identification service used is based on the
+            Pl@ntNet recognition API, regularly updated and accessible through the site{" "}
+            <a href="https://my.plantnet.org/">my.plantnet.org</a>. To name a plant, your
+            photo is sent to them. Plant facts come from{" "}
+            <a href="https://vicflora.rbg.vic.gov.au/">VicFlora</a>, Royal Botanic Gardens
+            Victoria, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          </p>
+        </section>
+        <section>
           <h2>What to be careful about</h2>
           <p>
             A fire area is an outline. It does not mean everything inside burnt. Old
