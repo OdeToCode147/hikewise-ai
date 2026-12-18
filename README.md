@@ -8,95 +8,22 @@ This is a solo rebuild of Hikewise, a Monash University capstone project that wo
 
 Want the full story? Read [how it was built](docs/how-it-was-built.md): the decisions, the problems and the known limits.
 
-## What works today
+## What it does
 
 ![Great Dividing Trail on the map. Each part is coloured by when it last burnt](docs/map.jpg)
 
-The app downloads 194 state forest walks and the 2,516 fire shapes around them, then works out which fires crossed each walk.
+- **See the fires that crossed a walk.** 194 state forest walks are matched with 2,516 official fire shapes, and each part of the track is coloured by when it last burnt.
+- **Ask a question.** An AI agent answers from official data and shows its sources. When the data does not cover something, it says so.
+- **Read the official record.** Grade, length and closure notices, with a GPX file to download.
+- **Share a photo.** The app suggests the plant's name and says whether it is native, a weed or threatened in Victoria.
 
-```
-Beeripmo Walk: 18.6 km mapped
-  2024  bushfire    18.6 km (100.0%)  MIDLANDS 104 - BAYINDEEN - ROCKY RD
-  2010  bushfire     6.6 km (35.4%)   BUANGOR_FERNTREE WATERFALLS RD
-  1994  burn         2.5 km (13.3%)   no name recorded
-  1989  burn         0.7 km (3.7%)    no name recorded
-  1985  burn         0.6 km (3.4%)    no name recorded
-```
+It never says a trail is safe or open. This is a real answer from the test set, word for word:
 
-## Roadmap
-
-- [x] Data: walks, fire history and overlap matching
-- [x] Map: pick a walk and see the fires that crossed it
-- [x] Walk details: official facts, closure notices and GPX download
-- [x] Homepage, filters and tracks coloured by when they last burnt
-- [x] AI agent: answers with sources, and says when it does not know
-- [x] Evaluation set with published scores
-- [x] Live site
-- [x] Community photos with plant names
-- [x] Browser tests of the whole app
-- [ ] Demo video
-
-## Run it
-
-You need Docker.
-
-1. Copy `.env.example` to `.env` and change the two `change-me` values.
-2. Run these commands:
-
-```
-docker compose run --rm web python manage.py migrate
-docker compose run --rm web python manage.py fetch_data
-docker compose run --rm web python manage.py load_data
-docker compose run --rm web python manage.py load_documents
-docker compose run --rm web python manage.py load_plants
-docker compose run --rm web python manage.py load_weeds
-docker compose up
-```
-
-Then open [http://localhost:5180](http://localhost:5180).
-
-The map uses OpenStreetMap unless you add a free [Mapbox token](https://console.mapbox.com/) to `.env` as `VITE_MAPBOX_TOKEN`. Restart after adding it.
-
-The question box is off until you add an [Anthropic API key](https://platform.claude.com/) to `.env` as `ANTHROPIC_API_KEY`. This costs money, so set a spending limit on your account first.
-
-The download is about 10 MB and takes about two minutes.
-
-Run the tests:
-
-```
-docker compose run --rm web pytest
-docker compose run --rm frontend npm test
-sh e2e/run.sh
-```
-
-The last one tests the whole app in Chrome: finding a walk, asking a question, and sharing, approving and deleting a photo. It starts its own copy of the app with an empty database and no real keys. The first run downloads about 1.3 GB.
-
-Only want to see the map? Its data is saved in this repository, so `npm ci` and `npm run dev` in `frontend` are enough. Questions need the full setup above.
-
-## Community photos
-
-Anyone can share a photo of a walk without an account. [Pl@ntNet](https://my.plantnet.org/) suggests which plant it shows, and [VicFlora](https://vicflora.rbg.vic.gov.au/) says whether that plant is native, introduced or threatened in Victoria. The state's weed list says how much harm it can do. Pl@ntNet expects close-ups, so a wide photo that shows enough green is also checked in six pieces, and only names that match at least 30% are kept.
-
-- **Nothing is public until a person approves it** on the private review page at `/admin/`. Create a login with `docker compose run --rm web python manage.py createsuperuser`.
-- **Rare plants never show where they are.** If any suggestion may be a threatened plant, the map marker and section are left out, because a location can lead people to dig plants up.
-- **Hidden details are removed.** Every photo is redrawn, which drops its GPS position and phone model.
-- **Only exact plant names are matched.** The original app accepted names that were 60% alike, or only the same genus, which could call a common plant endangered.
-- **"Invasive" means something.** The original app used it for all 1,580 introduced plants. Now it needs a High or Very High rating on Victoria's official weed list, which is 540 plants. Choosing those two ratings was our decision. The official rating is always shown too.
-- **Visitors can agree or disagree** with a name. Three agreements confirm it, and two disagreements dispute it.
-- **People can delete their own photo** with a private link. No accounts, emails or passwords are stored.
-
-## How it is hosted
-
-```
-Browser --> Static site (pages, map data, GPX)        always awake
-        --> Server (questions, photos) --> Claude, Pl@ntNet   sleeps when quiet
-                   |
-                   +--> PostgreSQL (PostGIS, pgvector)
-```
-
-The map data only changes when it is reloaded, so it is served as plain files. The free server can take a minute to wake, but nobody has to wait for the map: opening a walk wakes the server, and a question asked too early is kept until it is ready.
-
-With the free plan's limits (512 MB of memory and a tenth of a CPU), the server used 330 MB and answered in about 11 seconds. Everything is described in [Terraform](infra).
+> **Which bushfires have crossed this walk since 2000?** (Beeripmo Walk)
+>
+> Two bushfires have crossed this walk since 2000, according to the fire records. [1] The MIDLANDS 104 - BAYINDEEN - ROCKY RD bushfire started on 22 February 2024, and its mapped area covers 18.6 km, or all, of the track. [1] The BUANGOR_FERNTREE WATERFALLS RD bushfire started on 17 March 2010, and its mapped area covers 6.6 km, or 35.4%, of the track. [1] Each fire area is a mapped outline, so it does not mean everything inside it burnt. [1] Records can have gaps, especially for older fires. [1] No closure notice is listed, but that does not mean the walk is open. [2]
+>
+> Sources: [1] Beeripmo Walk, fire history. [2] Beeripmo Walk, official walk record.
 
 ## Built with
 
@@ -104,7 +31,7 @@ With the free plan's limits (512 MB of memory and a tenth of a CPU), the server 
 - **AI:** Claude Haiku 5.5 through the Anthropic Python SDK, bge-small for search
 - **Frontend:** React, Vite, Mapbox GL or MapLibre, TanStack Query
 - **Hosting:** Docker, Terraform, Render and Neon
-- **Tests:** pytest, Jest and Cypress, run on every push
+- **Tests:** 162 server tests (pytest), 34 page tests (Jest) and 10 tests of the whole app in Chrome (Cypress), run on every push
 
 ## How the agent works
 
@@ -190,6 +117,68 @@ docker compose run --rm web python manage.py run_evals my-version
 - **Overlaps under 25 m are ignored.** The source calls fire edges within 25 m "high" accuracy, so anything smaller may be a drawing error.
 - **Closure notices are copied, never interpreted.** No notice does not mean a walk is open.
 
+## Community photos
+
+Anyone can share a photo of a walk without an account. [Pl@ntNet](https://my.plantnet.org/) suggests which plant it shows, and [VicFlora](https://vicflora.rbg.vic.gov.au/) says whether that plant is native, introduced or threatened in Victoria. The state's weed list says how much harm it can do. Pl@ntNet expects close-ups, so a wide photo that shows enough green is also checked in six pieces, and only names that match at least 30% are kept.
+
+- **Nothing is public until a person approves it** on the private review page at `/admin/`. Create a login with `docker compose run --rm web python manage.py createsuperuser`.
+- **Rare plants never show where they are.** If any suggestion may be a threatened plant, the map marker and section are left out, because a location can lead people to dig plants up.
+- **Hidden details are removed.** Every photo is redrawn, which drops its GPS position and phone model.
+- **Only exact plant names are matched.** The original app accepted names that were 60% alike, or only the same genus, which could call a common plant endangered.
+- **"Invasive" means something.** The original app used it for all 1,580 introduced plants. Now it needs a High or Very High rating on Victoria's official weed list, which is 540 plants. Choosing those two ratings was our decision. The official rating is always shown too.
+- **Visitors can agree or disagree** with a name. Three agreements confirm it, and two disagreements dispute it.
+- **People can delete their own photo** with a private link. No accounts, emails or passwords are stored.
+
+## How it is hosted
+
+```
+Browser --> Static site (pages, map data, GPX)        always awake
+        --> Server (questions, photos) --> Claude, Pl@ntNet   sleeps when quiet
+                   |
+                   +--> PostgreSQL (PostGIS, pgvector)
+```
+
+The map data only changes when it is reloaded, so it is served as plain files. The free server can take a minute to wake, but nobody has to wait for the map: opening a walk wakes the server, and a question asked too early is kept until it is ready.
+
+With the free plan's limits (512 MB of memory and a tenth of a CPU), the server used 330 MB and answered in about 11 seconds. Everything is described in [Terraform](infra).
+
+## Run it
+
+You need Docker.
+
+1. Copy `.env.example` to `.env` and change the two `change-me` values.
+2. Run these commands:
+
+```
+docker compose run --rm web python manage.py migrate
+docker compose run --rm web python manage.py fetch_data
+docker compose run --rm web python manage.py load_data
+docker compose run --rm web python manage.py load_documents
+docker compose run --rm web python manage.py load_plants
+docker compose run --rm web python manage.py load_weeds
+docker compose up
+```
+
+Then open [http://localhost:5180](http://localhost:5180).
+
+The map uses OpenStreetMap unless you add a free [Mapbox token](https://console.mapbox.com/) to `.env` as `VITE_MAPBOX_TOKEN`. Restart after adding it.
+
+The question box is off until you add an [Anthropic API key](https://platform.claude.com/) to `.env` as `ANTHROPIC_API_KEY`. This costs money, so set a spending limit on your account first.
+
+The download is about 10 MB and takes about two minutes.
+
+Run the tests:
+
+```
+docker compose run --rm web pytest
+docker compose run --rm frontend npm test
+sh e2e/run.sh
+```
+
+The last one tests the whole app in Chrome: finding a walk, asking a question, and sharing, approving and deleting a photo. It starts its own copy of the app with an empty database and no real keys. The first run downloads about 1.3 GB.
+
+Only want to see the map? Its data is saved in this repository, so `npm ci` and `npm run dev` in `frontend` are enough. Questions need the full setup above.
+
 ## Not for safety decisions
 
 This project does not know current warnings, weather or closures, and it never says a trail is safe. Before you walk, check [VicEmergency](https://www.emergency.vic.gov.au) and [Forest Fire Management Victoria](https://www.ffm.vic.gov.au/permits-and-regulations/closures-of-parks-and-forests).
@@ -200,7 +189,6 @@ This project does not know current warnings, weather or closures, and it never s
 - Homepage photo: [The Pinnacle, Grampians National Park](https://commons.wikimedia.org/wiki/File:The_Pinnacle,_Grampians_National_Park_Sunrise.jpg) by Joshua Tagicakibau, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped and resized
 - [Recreation Tracks](https://discover.data.vic.gov.au/dataset/recreation-tracks) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [Fire History Scar](https://discover.data.vic.gov.au/dataset/fire-history-scar-records-of-fires-across-victoria-showing-the-fire-scars) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-
 - Plant list: [VicFlora](https://vicflora.rbg.vic.gov.au/pages/copyright) (2026), Royal Botanic Gardens Victoria, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Weed ratings: [Advisory list of environmental weeds in Victoria 2022](https://www.environment.vic.gov.au/invasive-plants-and-animals/weed-risk-ratings) © State of Victoria (Department of Energy, Environment and Climate Action), CC BY 4.0. Only names, ratings and declared status are used
 - The image-based plant species identification service used is based on the Pl@ntNet recognition API, regularly updated and accessible through the site [my.plantnet.org](https://my.plantnet.org/)
