@@ -50,10 +50,8 @@ def write_gallery():
         .order_by("-taken_on", "-uploaded_at")
     )
     content = json.dumps({"photos": [describe(photo) for photo in photos]})
-    public = storages["public_photos"]
-    if public.exists(GALLERY_FILE):
-        public.delete(GALLERY_FILE)
-    public.save(GALLERY_FILE, ContentFile(content.encode()))
+    # This replaces the old list in one step, so visitors never find it missing.
+    storages["public_photos"].save(GALLERY_FILE, ContentFile(content.encode()))
 
 
 def describe(photo):

@@ -112,7 +112,7 @@ def photo_storage(name):
     if not PHOTO_BUCKET_URL:
         return {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
-            "OPTIONS": {"location": PHOTOS_DIR / name},
+            "OPTIONS": {"location": PHOTOS_DIR / name, "allow_overwrite": True},
         }
     return {
         "BACKEND": "storages.backends.s3.S3Storage",
@@ -124,6 +124,8 @@ def photo_storage(name):
             "region_name": os.environ["PHOTO_BUCKET_REGION"],
             "addressing_style": "path",
             "default_acl": None,
+            # Short, so that a deleted photo also disappears quickly.
+            "object_parameters": {"CacheControl": "public, max-age=60"},
         },
     }
 

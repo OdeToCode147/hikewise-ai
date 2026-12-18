@@ -16,3 +16,12 @@ anthropic_api_key = ""
 # console.mapbox.com > Tokens. A new public token (pk.). Once the site is up, limit it
 # to the site's address.
 mapbox_token = ""
+
+# my.plantnet.org > Settings
+plantnet_api_key = ""
+
+# Neon photo storage. See "Photo storage" in README.md.
+photo_bucket_url    = ""
+photo_bucket_region = ""
+photo_bucket_key    = ""
+photo_bucket_secret = ""

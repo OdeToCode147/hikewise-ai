@@ -53,6 +53,11 @@ resource "render_web_service" "api" {
     POSTGRES_SSLMODE     = { value = "require" }
     ANTHROPIC_API_KEY    = { value = var.anthropic_api_key }
     QUESTIONS_PER_DAY    = { value = tostring(var.questions_per_day) }
+    PLANTNET_API_KEY     = { value = var.plantnet_api_key }
+    PHOTO_BUCKET_URL     = { value = var.photo_bucket_url }
+    PHOTO_BUCKET_REGION  = { value = var.photo_bucket_region }
+    PHOTO_BUCKET_KEY     = { value = var.photo_bucket_key }
+    PHOTO_BUCKET_SECRET  = { value = var.photo_bucket_secret }
   }
 }
 
@@ -76,6 +81,12 @@ resource "render_static_site" "site" {
       type        = "rewrite"
       source      = "/api/*"
       destination = "${render_web_service.api.url}/api/*"
+    },
+    {
+      # Approved photos, straight from storage, so they show while the server sleeps.
+      type        = "rewrite"
+      source      = "/photos/*"
+      destination = "${var.photo_bucket_url}/hikewise-photos-public/*"
     },
     {
       type        = "rewrite"

@@ -66,7 +66,7 @@ def photo_folders(settings, tmp_path, monkeypatch):
         **{
             f"{name}_photos": {
                 "BACKEND": "django.core.files.storage.FileSystemStorage",
-                "OPTIONS": {"location": tmp_path / name},
+                "OPTIONS": {"location": tmp_path / name, "allow_overwrite": True},
             }
             for name in ("private", "public")
         },
