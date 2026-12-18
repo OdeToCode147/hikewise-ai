@@ -53,6 +53,7 @@ export default function TrailMap({
 }) {
   const mapRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [hovered, setHovered] = useState(null);
   // On a phone the colour key would cover the map, so it starts closed.
   const [startsOpen] = useState(() => window.innerWidth > 800);
@@ -141,6 +142,11 @@ export default function TrailMap({
           onSelectTrail(id);
         }}
         onLoad={() => setLoaded(true)}
+        // No target means the map never started. One missing tile is not a problem.
+        onError={(event) => {
+          if (!event.target) setFailed(true);
+          else console.error(event.error);
+        }}
       >
         <NavigationControl position="top-right" showCompass={false} />
 
@@ -260,6 +266,12 @@ export default function TrailMap({
           </Popup>
         )}
       </Map>
+
+      {failed && (
+        <p className="map-problem" role="alert">
+          The map could not be drawn in this browser. Everything else here still works.
+        </p>
+      )}
 
       <details className="legend" open={startsOpen}>
         <summary>{selectedId ? "Track last burnt" : "Last recorded fire"}</summary>

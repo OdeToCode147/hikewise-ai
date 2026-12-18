@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 import { GRADES, LENGTHS } from "../filters.js";
 import { FIRE_AGES, fireAge } from "../fireAge.js";
 import { trailSummary } from "../format.js";
@@ -18,6 +20,26 @@ function Filter({ label, name, value, anyLabel, options, onFilter }) {
   );
 }
 
+/** The browser keeps the typed text itself. The address bar, where the search is
+ * stored, updates a moment later, and fast typing would lose letters to it. */
+function SearchBox({ value, onChange }) {
+  const input = useRef(null);
+  useEffect(() => {
+    // Changed from elsewhere, such as "Clear filters".
+    if (document.activeElement !== input.current) input.current.value = value;
+  }, [value]);
+
+  return (
+    <input
+      ref={input}
+      type="search"
+      placeholder="Try Beeripmo"
+      defaultValue={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+}
+
 export default function TrailList({
   trails,
   total,
@@ -34,11 +56,9 @@ export default function TrailList({
         <h1>Walks in Victoria’s state forests</h1>
         <label className="wide">
           Find a walk
-          <input
-            type="search"
-            placeholder="Try Beeripmo"
+          <SearchBox
             value={filters.search}
-            onChange={(event) => onFilter("search", event.target.value)}
+            onChange={(text) => onFilter("search", text)}
           />
         </label>
         <Filter

@@ -1,0 +1,74 @@
+# A separate copy of the whole app, used only by the browser tests. It has its own empty
+# database and no real keys, so a test can never spend money or touch real photos.
+name: hikewise-e2e
+
+services:
+  db:
+    build: ../db
+    environment: &database
+      POSTGRES_DB: e2e
+      POSTGRES_USER: e2e
+      POSTGRES_PASSWORD: e2e
+    tmpfs: /var/lib/postgresql/data # forgotten when the tests end
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U e2e -d e2e"]
+      interval: 2s
+      retries: 30
+
+  web:
+    build: ../backend
+    command: >
+      sh -c "python manage.py migrate -v 0 && python manage.py shell -v 0 < /e2e/seed.py
+      && python manage.py runserver 0.0.0.0:8000 --noreload"
+    environment:
+      <<: *database
+      POSTGRES_HOST: db
+      DJANGO_SECRET_KEY: only-for-browser-tests
+      DJANGO_DEBUG: "true"
+      DJANGO_ALLOWED_HOSTS: localhost,web
+      DATA_DIR: /data
+    volumes:
+      - ../data/raw:/data/raw:ro
+      - ./seed.py:/e2e/seed.py:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/api/health/')"]
+      interval: 3s
+      retries: 40
+
+  site:
+    image: node:22-slim
+    working_dir: /app
+    # The finished site, as visitors get it, and not the development version.
+    command: >
+      sh -c "cp -r /source/. . && npm ci --no-audit --no-fund
+      && npm run build && npx vite preview --host --port 5180"
+    environment:
+      API_URL: http://web:8000
+    volumes:
+      - ../frontend/src:/source/src:ro
+      - ../frontend/public:/source/public:ro
+      - ../frontend/index.html:/source/index.html:ro
+      - ../frontend/vite.config.js:/source/vite.config.js:ro
+      - ../frontend/package.json:/source/package.json:ro
+      - ../frontend/package-lock.json:/source/package-lock.json:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5180').catch(() => process.exit(1))"]
+      interval: 3s
+      retries: 60
+
+  cypress:
+    image: cypress/included:16.6.0
+    command: --browser chrome
+    shm_size: 1gb # Chrome needs more than Docker's usual 64 MB
+    working_dir: /e2e
+    network_mode: service:site # so the site is at localhost, as Django expects
+    volumes:
+      - .:/e2e
+    depends_on:
+      web:
+        condition: service_healthy
+      site:
+        condition: service_healthy

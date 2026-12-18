@@ -34,3 +34,6 @@ data/photos/
 
 # The original weed spreadsheet holds photos we may not share. See data/weeds.
 data/*.xlsx
+
+# Pictures of failed browser tests
+e2e/cypress/screenshots/

@@ -121,6 +121,16 @@ test("search narrows the list of walks", async () => {
   expect(screen.queryByRole("button", { name: /Grevillea/ })).not.toBeInTheDocument();
 });
 
+test("clearing the filters also empties the search box", async () => {
+  renderApp();
+  const box = await screen.findByLabelText("Find a walk");
+  await userEvent.type(box, "beer");
+  await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+
+  expect(box).toHaveValue("");
+  expect(screen.getByRole("button", { name: /Grevillea/ })).toBeInTheDocument();
+});
+
 test("a search with no match explains what is missing", async () => {
   renderApp();
   await userEvent.type(await screen.findByLabelText("Find a walk"), "Wilsons");

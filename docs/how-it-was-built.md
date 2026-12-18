@@ -191,6 +191,14 @@ The combination is used because it also named the plant in a real track photo th
 | Wide photos got no plant name | Pl@ntNet expects close-ups | Check the photo in pieces |
 | Section numbers jumped along a walk | Pieces were numbered in the order they were stored | Number them in walking order |
 
+The last three were found by the browser tests, which run the whole app in Chrome:
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Fast typing in the search box lost letters | The box waited for the address bar to update | The browser keeps the typed text itself |
+| A deleted photo could stay in the gallery for up to a minute | The browser reused its saved copy of the list | Always check for a newer list |
+| A blank space where the map should be | Some browsers cannot draw 3D graphics | Say so, and keep the rest working |
+
 ## 12. What it costs
 
 Hosting, database, maps and plant names use free plans. The only paid part is Claude, at about a tenth of a US cent per question. Building and testing the agent used about US$0.60. A limit of 30 questions a day keeps the live cost very low.
@@ -213,5 +221,6 @@ Hosting, database, maps and plant names use free plans. The only paid part is Cl
 | [`backend/assistant`](../backend/assistant) | The agent, its tools, search and the test questions |
 | [`backend/community`](../backend/community) | Photos, plants, weeds, votes and the review page |
 | [`frontend/src`](../frontend/src) | Pages and the map |
+| [`e2e`](../e2e) | Browser tests, with their own copy of the app |
 | [`infra`](../infra) | Hosting, in Terraform |
 | [`data`](../data) | Dated copies of the source data, and every test answer |

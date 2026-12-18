@@ -291,6 +291,13 @@ button {
   background: var(--paper);
 }
 
+.map-problem {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+  padding: 1.5rem;
+}
+
 .note {
   padding: 1rem 0;
   color: var(--ink-soft);

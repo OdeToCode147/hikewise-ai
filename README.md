@@ -33,7 +33,7 @@ Beeripmo Walk: 18.6 km mapped
 - [x] Evaluation set with published scores
 - [x] Live site
 - [x] Community photos with plant names
-- [ ] End-to-end tests
+- [x] Browser tests of the whole app
 - [ ] Demo video
 
 ## Run it
@@ -66,7 +66,10 @@ Run the tests:
 ```
 docker compose run --rm web pytest
 docker compose run --rm frontend npm test
+sh e2e/run.sh
 ```
+
+The last one tests the whole app in Chrome: finding a walk, asking a question, and sharing, approving and deleting a photo. It starts its own copy of the app with an empty database and no real keys. The first run downloads about 1.3 GB.
 
 Only want to see the map? Its data is saved in this repository, so `npm ci` and `npm run dev` in `frontend` are enough. Questions need the full setup above.
 
@@ -101,7 +104,7 @@ With the free plan's limits (512 MB of memory and a tenth of a CPU), the server 
 - **AI:** Claude Haiku 5.5 through the Anthropic Python SDK, bge-small for search
 - **Frontend:** React, Vite, Mapbox GL or MapLibre, TanStack Query
 - **Hosting:** Docker, Terraform, Render and Neon
-- **Tests:** pytest and Jest, run on every push
+- **Tests:** pytest, Jest and Cypress, run on every push
 
 ## How the agent works
 

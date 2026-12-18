@@ -23,7 +23,9 @@ export function useGallery() {
   return useQuery({
     queryKey: GALLERY,
     queryFn: async () => {
-      const response = await fetch("/photos/gallery.json");
+      const response = await fetch("/photos/gallery.json", {
+        cache: "no-cache", // always check for changes, so a deleted photo is gone
+      });
       if (response.status === 404) return []; // no photo has been approved yet
       if (!response.ok) throw new Error("The photos could not be loaded.");
       return (await response.json()).photos;
