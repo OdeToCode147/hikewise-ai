@@ -792,6 +792,11 @@ select {
   background: #9f1239;
 }
 
+.plant-tag.invasive {
+  color: #ffffff;
+  background: #9a3412;
+}
+
 .plant-tag.introduced {
   background: var(--notice);
 }

@@ -6,6 +6,10 @@ from django.core.files.storage import storages
 from trails.models import Trail
 
 
+# Chosen by us. The official list only gives the ratings.
+INVASIVE_RATINGS = {"High Risk", "Very High Risk"}
+
+
 class Plant(models.Model):
     """One plant that VicFlora accepts as found in Victoria."""
 
@@ -14,7 +18,7 @@ class Plant(models.Model):
     common_name = models.CharField(max_length=200, blank=True)
     family = models.CharField(max_length=100, blank=True)
     # VicFlora's own words, such as "introduced" and "naturalised". They do not say
-    # which introduced plants are harmful weeds, so neither do we.
+    # which introduced plants do harm. The weed rating does.
     establishment = models.CharField(max_length=30, blank=True)
     degree = models.CharField(max_length=30, blank=True)
     # Listed as threatened under Victorian law (ffg) or national law (epbc).
@@ -23,6 +27,10 @@ class Plant(models.Model):
     # The plant itself is not listed, but one of its subspecies is. A photo cannot
     # tell them apart, so we treat it as possibly rare.
     has_threatened_form = models.BooleanField(default=False)
+    # From Victoria's advisory list of environmental weeds. Empty when not on it.
+    weed_rating = models.CharField(max_length=30, blank=True)
+    # Declared a noxious weed under the Catchment and Land Protection Act.
+    is_declared_weed = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["name"]
@@ -38,6 +46,8 @@ class Plant(models.Model):
     def status(self):
         if self.is_threatened:
             return "threatened"
+        if self.establishment == "introduced" and self.weed_rating in INVASIVE_RATINGS:
+            return "invasive"
         if self.establishment in ("native", "introduced"):
             return self.establishment
         return "uncertain"

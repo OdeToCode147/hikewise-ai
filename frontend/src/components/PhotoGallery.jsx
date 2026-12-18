@@ -9,7 +9,8 @@ import SharePhoto from "./SharePhoto.jsx";
 const KINDS = [
   ["threatened", "Threatened plants"],
   ["native", "Native plants"],
-  ["introduced", "Introduced plants"],
+  ["invasive", "Invasive plants"],
+  ["introduced", "Other introduced plants"],
 ];
 
 function Votes({ plant }) {

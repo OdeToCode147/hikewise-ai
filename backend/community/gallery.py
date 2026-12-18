@@ -94,6 +94,8 @@ def describe_sighting(sighting):
             "ffg": plant.ffg,
             "epbc": plant.epbc,
             "has_threatened_form": plant.has_threatened_form,
+            "weed_rating": plant.weed_rating,
+            "is_declared_weed": plant.is_declared_weed,
             "url": f"https://vicflora.rbg.vic.gov.au/flora/taxon/{plant.pk}",
         },
     }

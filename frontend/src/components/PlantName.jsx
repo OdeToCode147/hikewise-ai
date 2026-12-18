@@ -1,5 +1,6 @@
 const STATUS = {
   threatened: "Threatened",
+  invasive: "Invasive",
   introduced: "Introduced, not native",
   native: "Native",
   uncertain: "Origin uncertain",
@@ -50,6 +51,12 @@ export default function PlantName({ plant, children }) {
           Some forms of this plant are threatened. A photo cannot tell them apart.
         </p>
       )}
+      {["invasive", "introduced"].includes(official?.status) && official.weed_rating && (
+        <p className="small">
+          Official weed rating: {official.weed_rating.toLowerCase()}.
+          {official.is_declared_weed && " It is a declared noxious weed in Victoria."}
+        </p>
+      )}
       {official && (
         <p className="small">
           <a href={official.url}>About this plant on VicFlora</a>
@@ -65,7 +72,12 @@ export function PlantCredit() {
     <p className="small">
       Plant names are suggested by <a href="https://plantnet.org/">Pl@ntNet</a> and can be
       wrong. Never eat a plant because of a photo match. Native and threatened status
-      comes from <a href="https://vicflora.rbg.vic.gov.au/">VicFlora</a>, CC BY 4.0.
+      comes from <a href="https://vicflora.rbg.vic.gov.au/">VicFlora</a>. Weed ratings come
+      from{" "}
+      <a href="https://www.environment.vic.gov.au/invasive-plants-and-animals/weed-risk-ratings">
+        Victoria’s 2022 weed list
+      </a>
+      , © State of Victoria (DEECA). Both are CC BY 4.0.
     </p>
   );
 }

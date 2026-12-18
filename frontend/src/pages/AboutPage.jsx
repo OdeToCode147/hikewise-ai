@@ -72,6 +72,14 @@ export default function AboutPage() {
             <a href="https://vicflora.rbg.vic.gov.au/">VicFlora</a>, Royal Botanic Gardens
             Victoria, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
           </p>
+          <p>
+            A plant is called invasive when it is not native and has a high or very high
+            rating on{" "}
+            <a href="https://www.environment.vic.gov.au/invasive-plants-and-animals/weed-risk-ratings">
+              Victoria’s 2022 weed list
+            </a>
+            , © State of Victoria (DEECA), CC BY 4.0.
+          </p>
         </section>
         <section>
           <h2>What to be careful about</h2>

@@ -154,6 +154,29 @@ test("a rare plant says why its place is missing and what the law says", async (
   expect(dialog.getByText("Likely", { exact: false })).toHaveTextContent("82% match");
 });
 
+test("an invasive plant shows its official rating", async () => {
+  const gorse = {
+    ...WATTLE,
+    common_name: "Gorse",
+    official: {
+      ...WATTLE.official,
+      status: "invasive",
+      weed_rating: "High Risk",
+      is_declared_weed: true,
+    },
+  };
+  gallery.body.photos = [photo("g", { caption: "By the track", plants: [gorse] })];
+  show(<Gallery />);
+  await userEvent.selectOptions(await screen.findByLabelText("Show"), "invasive");
+  await userEvent.click(screen.getByText("By the track"));
+
+  const dialog = within(screen.getByRole("dialog"));
+  expect(dialog.getByText("Invasive")).toBeInTheDocument();
+  expect(dialog.getByText(/Official weed rating: high risk/)).toHaveTextContent(
+    "declared noxious weed",
+  );
+});
+
 test("a vote is sent and the new result is shown", async () => {
   gallery.body.photos = [photo("a", { caption: "Wattle", plants: [WATTLE] })];
   server.mockResolvedValue({ status: 200, body: { verdict: "confirmed", votes: 3 } });

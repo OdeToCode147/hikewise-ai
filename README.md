@@ -46,6 +46,7 @@ docker compose run --rm web python manage.py fetch_data
 docker compose run --rm web python manage.py load_data
 docker compose run --rm web python manage.py load_documents
 docker compose run --rm web python manage.py load_plants
+docker compose run --rm web python manage.py load_weeds
 docker compose up
 ```
 
@@ -68,13 +69,13 @@ Only want to see the map? Its data is saved in this repository, so `npm ci` and 
 
 ## Community photos
 
-Anyone can share a photo of a walk without an account. [Pl@ntNet](https://my.plantnet.org/) suggests which plant it shows, and [VicFlora](https://vicflora.rbg.vic.gov.au/) says whether that plant is native, introduced or threatened in Victoria.
+Anyone can share a photo of a walk without an account. [Pl@ntNet](https://my.plantnet.org/) suggests which plant it shows, and [VicFlora](https://vicflora.rbg.vic.gov.au/) says whether that plant is native, introduced or threatened in Victoria. The state's weed list says how much harm it can do.
 
 - **Nothing is public until a person approves it** on the private review page at `/admin/`. Create a login with `docker compose run --rm web python manage.py createsuperuser`.
 - **Rare plants never show where they are.** If any suggestion may be a threatened plant, the map marker and section are left out, because a location can lead people to dig plants up.
 - **Hidden details are removed.** Every photo is redrawn, which drops its GPS position and phone model.
 - **Only exact plant names are matched.** The original app accepted names that were 60% alike, or only the same genus, which could call a common plant endangered.
-- **"Introduced" is not called "invasive".** VicFlora does not say which introduced plants are harmful weeds, so the app does not either.
+- **"Invasive" means something.** The original app used it for all 1,580 introduced plants. Now it needs a High or Very High rating on Victoria's official weed list, which is 540 plants. Choosing those two ratings was our decision. The official rating is always shown too.
 - **Visitors can agree or disagree** with a name. Three agreements confirm it, and two disagreements dispute it.
 - **People can delete their own photo** with a private link. No accounts, emails or passwords are stored.
 
@@ -195,6 +196,7 @@ This project does not know current warnings, weather or closures, and it never s
 - [Fire History Scar](https://discover.data.vic.gov.au/dataset/fire-history-scar-records-of-fires-across-victoria-showing-the-fire-scars) © State of Victoria (Department of Energy, Environment and Climate Action), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 - Plant list: [VicFlora](https://vicflora.rbg.vic.gov.au/pages/copyright) (2026), Royal Botanic Gardens Victoria, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Weed ratings: [Advisory list of environmental weeds in Victoria 2022](https://www.environment.vic.gov.au/invasive-plants-and-animals/weed-risk-ratings) © State of Victoria (Department of Energy, Environment and Climate Action), CC BY 4.0. Only names, ratings and declared status are used
 - The image-based plant species identification service used is based on the Pl@ntNet recognition API, regularly updated and accessible through the site [my.plantnet.org](https://my.plantnet.org/)
 - [Parks Victoria](https://www.parks.vic.gov.au/legal) advice pages © Parks Victoria, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), text only, cut into short passages
 

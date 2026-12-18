@@ -16,6 +16,10 @@ ROWS_PER_REQUEST = 1000
 # PlantNet only names species. Lower ranks matter when one of them is threatened.
 LOWER_RANKS = {"subspecies", "variety", "form"}
 
+# "Rubus fruticosus" is what most people, and Pl@ntNet, call every blackberry. VicFlora
+# splits it into many look-alike species, all introduced, so use the most common one.
+GROUP_NAMES = {"rubus fruticosus": "rubus anglocandicans"}
+
 QUERY = """
 query ($input: SearchInput) {
   search(input: $input) {
@@ -114,6 +118,9 @@ def load_plants(rows):
         # An old name that could mean two plants cannot be trusted.
         if name not in names and len(plants) == 1:
             names[name] = plants.pop()
+    for group, member in GROUP_NAMES.items():
+        if member in names:
+            names[group] = names[member]
     PlantName.objects.all().delete()
     PlantName.objects.bulk_create(
         [PlantName(name=name, plant_id=plant_id) for name, plant_id in names.items()],
