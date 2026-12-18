@@ -26,7 +26,7 @@ export default function Answer({ answer }) {
   return (
     <div className="answer">
       {answer.paragraphs.map((sentences, index) => (
-        <p key={index}>
+        <p key={index} style={{ "--order": index }}>
           {sentences.map((sentence, position) => (
             <Sentence
               key={position}

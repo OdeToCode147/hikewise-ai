@@ -70,7 +70,7 @@ export default function AskQuestion({ trailId }) {
 
       <div aria-live="polite">
         {ask.isPending && (
-          <p className="note">
+          <p className="note working">
             {assistant.isPending
               ? "The assistant is waking up. This can take a minute, and your question is saved."
               : "Checking the official records. This can take 20 seconds."}

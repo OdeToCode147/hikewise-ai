@@ -12,7 +12,7 @@ Want the full story? Read [how it was built](docs/how-it-was-built.md): the deci
 
 ![Great Dividing Trail on the map. Each part is coloured by when it last burnt](docs/map.jpg)
 
-- **See the fires that crossed a walk.** 194 state forest walks are matched with 2,516 official fire shapes, and each part of the track is coloured by when it last burnt.
+- **See the fires that crossed a walk.** 194 state forest walks are matched with 2,516 official fire shapes, and each part of the track is coloured by when it last burnt. Each walk shows how much of it is inside a recorded fire area, and a button plays its fires on the map in order.
 - **Ask a question.** An AI agent answers from official data and shows its sources. When the data does not cover something, it says so.
 - **Read the official record.** Grade, length and closure notices, with a GPX file to download.
 - **Share a photo.** The app suggests the plant's name and says whether it is native, a weed or threatened in Victoria.
@@ -31,7 +31,7 @@ It never says a trail is safe or open. This is a real answer from the test set, 
 - **AI:** Claude Haiku 5.5 through the Anthropic Python SDK, bge-small for search
 - **Frontend:** React, Vite, Mapbox GL or MapLibre, TanStack Query
 - **Hosting:** Docker, Terraform, Render and Neon
-- **Tests:** 162 server tests (pytest), 34 page tests (Jest) and 10 tests of the whole app in Chrome (Cypress), run on every push
+- **Tests:** 162 server tests (pytest), 48 page tests (Jest) and 12 tests of the whole app in Chrome (Cypress), run on every push
 
 ## How the agent works
 

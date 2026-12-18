@@ -10,7 +10,7 @@ import {
   Popup,
   Source,
 } from "../mapLibrary.js";
-import { photoTitle } from "../format.js";
+import { fireTypeLabel, photoTitle } from "../format.js";
 import CameraIcon from "./CameraIcon.jsx";
 
 const VICTORIA = [
@@ -46,6 +46,7 @@ export default function TrailMap({
   photos = NO_PHOTOS,
   onOpenPhoto,
   selectedFireId,
+  replayStep,
   fireAgeId,
   showFires,
   onShowFires,
@@ -266,6 +267,20 @@ export default function TrailMap({
           </Popup>
         )}
       </Map>
+
+      {replayStep !== null && selectedFire && (
+        // The key makes each year a new element, so each one animates in.
+        <p className="replay-year" key={selectedFire.id}>
+          <strong>{selectedFire.season}</strong>
+          <span>
+            <span
+              className="dot"
+              style={{ background: fireAge(selectedFire.season).colour }}
+            />
+            {fireTypeLabel(selectedFire.type)}, {replayStep + 1} of {trailFires.length}
+          </span>
+        </p>
+      )}
 
       {failed && (
         <p className="map-problem" role="alert">

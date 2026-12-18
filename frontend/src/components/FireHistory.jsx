@@ -1,7 +1,7 @@
 import { fireAge } from "../fireAge.js";
 import { fireName, fireTypeLabel, formatDate, formatDistance, formatPercent } from "../format.js";
 
-export default function FireHistory({ fires, selectedFireId, onSelect }) {
+export default function FireHistory({ fires, replay, selectedFireId, onSelect }) {
   if (fires.length === 0) {
     return (
       <p>
@@ -19,14 +19,22 @@ export default function FireHistory({ fires, selectedFireId, onSelect }) {
           : `${fires.length} recorded fires cross this walk.`}{" "}
         Select one to see it on the map.
       </p>
+      {fires.length > 1 && (
+        <button
+          className="replay"
+          onClick={replay.step === null ? replay.play : () => onSelect(null)}
+        >
+          {replay.step === null ? "Play the fires in order" : "Stop"}
+        </button>
+      )}
       <ul className="fires">
-        {fires.map((fire) => {
+        {fires.map((fire, index) => {
           const selected = fire.id === selectedFireId;
           return (
             <li key={fire.id}>
               <button
                 className="fire"
-                style={{ "--fire": fireAge(fire.season).colour }}
+                style={{ "--fire": fireAge(fire.season).colour, "--order": index }}
                 aria-pressed={selected}
                 onClick={() => onSelect(selected ? null : fire.id)}
               >

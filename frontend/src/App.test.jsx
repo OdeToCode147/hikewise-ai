@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 
@@ -364,4 +364,100 @@ test("a visitor who reaches the limit is told when they can ask again", async ()
   await askAboutBeeripmo("How long is it?");
 
   expect(await screen.findByText(/more tomorrow/)).toBeInTheDocument();
+});
+
+describe("the homepage search", () => {
+  async function typeOnHomepage(text) {
+    window.history.replaceState(null, "", "/");
+    renderApp();
+    await screen.findByText(/matched to 2 walks/);
+    await userEvent.type(screen.getByLabelText("Find a walk"), text);
+  }
+
+  test("suggests walks, and a click opens one", async () => {
+    await typeOnHomepage("grev");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole("option", { name: /Grevillea Walk/ }));
+
+    expect(window.location.search).toBe("?walk=2122");
+  });
+
+  test("works with only the keyboard", async () => {
+    await typeOnHomepage("walk{ArrowDown}{ArrowDown}");
+    expect(screen.getByRole("option", { name: /Grevillea/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+
+    await userEvent.keyboard("{Enter}");
+
+    expect(window.location.search).toBe("?walk=2122");
+  });
+
+  test("Escape closes the suggestions and keeps the text", async () => {
+    await typeOnHomepage("beer{Escape}");
+
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Find a walk")).toHaveValue("beer");
+  });
+
+  test("says so when nothing matches", async () => {
+    await typeOnHomepage("wilsons");
+
+    expect(screen.getByText(/National park walks are not included/)).toBeInTheDocument();
+  });
+});
+
+test("a walk says how much of it is inside a recorded fire", async () => {
+  responses["/data/sections.json"].features = [
+    {
+      type: "Feature",
+      geometry: { type: "LineString", coordinates: [[143.2, -37.3], [143.3, -37.4]] },
+      properties: { id: "2250", last_burnt: 2024 },
+    },
+  ];
+  renderApp();
+  await openWalk("Beeripmo");
+
+  expect(await screen.findByText(/of the mapped track is inside/)).toBeInTheDocument();
+  expect(screen.getAllByText("100%")).toHaveLength(2); // one to see, one to hear
+});
+
+describe("playing the fires in order", () => {
+  const shown = () => screen.getByTestId("map").getAttribute("data-selected");
+
+  async function startReplay() {
+    renderApp();
+    await openWalk("Beeripmo");
+    const button = await screen.findByRole("button", { name: /Play the fires/ });
+    jest.useFakeTimers();
+    act(() => button.click());
+  }
+
+  afterEach(() => jest.useRealTimers());
+
+  test("starts with the oldest and finishes with all of them", async () => {
+    await startReplay();
+    expect(shown()).toBe("f2");
+    act(() => jest.advanceTimersByTime(1600));
+    expect(shown()).toBe("f1");
+    act(() => jest.advanceTimersByTime(1600));
+    expect(shown()).toBeNull();
+    expect(screen.getByRole("button", { name: /Play the fires/ })).toBeInTheDocument();
+  });
+
+  test("stops when someone chooses a fire", async () => {
+    await startReplay();
+    act(() => screen.getByRole("button", { name: /2024/ }).click());
+    act(() => jest.advanceTimersByTime(5000));
+    expect(shown()).toBe("f1");
+  });
+
+  test("stops when someone leaves the walk", async () => {
+    await startReplay();
+    act(() => screen.getByRole("button", { name: "All walks" }).click());
+    act(() => jest.advanceTimersByTime(5000));
+    expect(shown()).toBeNull();
+  });
 });

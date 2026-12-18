@@ -18,6 +18,23 @@ export function readFilters(params) {
   );
 }
 
+/** Walks to suggest while someone types: names that start with the text come first,
+ * then names with a word that starts with it, then the rest. */
+export function suggestTrails(trails, search, limit = 6) {
+  const text = search.trim().toLowerCase();
+  if (!text) return [];
+  const rank = (name) => {
+    if (name.startsWith(text)) return 0;
+    return name.includes(` ${text}`) ? 1 : 2;
+  };
+  return trails
+    .map((trail) => ({ trail, name: trail.properties.name.toLowerCase() }))
+    .filter(({ name }) => name.includes(text))
+    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
+    .slice(0, limit)
+    .map(({ trail }) => trail);
+}
+
 export function trailMatches(trail, { search, fire, grade, length }) {
   return (
     trail.name.toLowerCase().includes(search.trim().toLowerCase()) &&

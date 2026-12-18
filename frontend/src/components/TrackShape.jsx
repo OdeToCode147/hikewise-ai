@@ -1,6 +1,8 @@
-/** Draws a walk as a small picture, with the part one fire crossed on top. */
-export default function TrackShape({ track, burnt, colour }) {
-  const points = track.coordinates.flat();
+import { linesOf } from "../burnt.js";
+
+/** Draws a walk as a small picture, with coloured parts on top, such as a fire. */
+export default function TrackShape({ track, parts = [] }) {
+  const points = linesOf(track).flat();
   const longitudes = points.map(([longitude]) => longitude);
   const latitudes = points.map(([, latitude]) => latitude);
   const west = Math.min(...longitudes);
@@ -12,9 +14,8 @@ export default function TrackShape({ track, burnt, colour }) {
   const height = north - Math.min(...latitudes);
   const scale = 100 / Math.max(width, height);
 
-  function path({ type, coordinates }) {
-    const lines = type === "LineString" ? [coordinates] : coordinates;
-    return lines
+  function path(geometry) {
+    return linesOf(geometry)
       .map((line) =>
         line
           .map(([longitude, latitude], index) => {
@@ -34,7 +35,16 @@ export default function TrackShape({ track, burnt, colour }) {
       aria-hidden="true"
     >
       <path d={path(track)} className="track" />
-      <path d={path(burnt)} stroke={colour} className="burnt" />
+      {parts.map(({ geometry, colour }, index) => (
+        // pathLength makes every line "1" long, so one animation can draw them all.
+        <path
+          key={index}
+          d={path(geometry)}
+          pathLength="1"
+          stroke={colour}
+          className="burnt"
+        />
+      ))}
     </svg>
   );
 }

@@ -1,13 +1,16 @@
 import { useTrailDetail } from "../api.js";
 import { trailSummary } from "../format.js";
 import AskQuestion from "./AskQuestion.jsx";
+import BurntTrack from "./BurntTrack.jsx";
 import FireHistory from "./FireHistory.jsx";
 import PhotoGallery from "./PhotoGallery.jsx";
 import TrailFacts from "./TrailFacts.jsx";
 
 export default function TrailPanel({
-  trail,
+  walk,
+  sections,
   fires,
+  replay,
   selectedFireId,
   onSelectFire,
   photos,
@@ -15,6 +18,7 @@ export default function TrailPanel({
   onOpenPhoto,
   onBack,
 }) {
+  const trail = walk.properties;
   const detail = useTrailDetail(trail.id);
 
   return (
@@ -24,6 +28,8 @@ export default function TrailPanel({
       </button>
       <h1>{trail.name}</h1>
       <p className="trail-summary">{trailSummary(trail)}</p>
+
+      {sections && <BurntTrack trail={walk} sections={sections} />}
 
       <AskQuestion trailId={trail.id} />
 
@@ -40,6 +46,7 @@ export default function TrailPanel({
       {fires.data && (
         <FireHistory
           fires={fires.data.fires}
+          replay={replay}
           selectedFireId={selectedFireId}
           onSelect={onSelectFire}
         />

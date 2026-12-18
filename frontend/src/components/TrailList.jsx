@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { GRADES, LENGTHS } from "../filters.js";
 import { FIRE_AGES, fireAge } from "../fireAge.js";
 import { trailSummary } from "../format.js";
+import Highlighted from "./Highlighted.jsx";
 
 function Filter({ label, name, value, anyLabel, options, onFilter }) {
   return (
@@ -106,7 +107,9 @@ export default function TrailList({
           return (
             <li key={trail.id}>
               <button onClick={() => onSelect(trail.id)}>
-                <span className="trail-name">{trail.name}</span>
+                <span className="trail-name">
+                  <Highlighted name={trail.name} search={filters.search} />
+                </span>
                 <span className="trail-summary">{trailSummary(trail)}</span>
                 <span className="trail-fire">
                   <span className="dot" style={{ background: age.colour }} />

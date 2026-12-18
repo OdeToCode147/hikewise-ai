@@ -13,6 +13,28 @@ describe("Finding a walk", () => {
     cy.contains("That does not mean it is open.");
   });
 
+  it("suggests walks while you type", () => {
+    cy.visit("/");
+    cy.contains("matched to 194 walks");
+    cy.get("#search").type("beer");
+    cy.contains("[role=option]", "Beeripmo Walk").should("be.visible").click();
+
+    cy.location("search").should("equal", "?walk=2250");
+    cy.contains(".burnt-track strong", "100%");
+  });
+
+  it("plays the fires in order, oldest first", () => {
+    cy.visit("/map?walk=2250");
+    cy.get("canvas", { timeout: 20000 }).should("be.visible");
+    cy.contains("button", "Play the fires in order").click();
+
+    cy.contains(".replay-year", "1985").should("be.visible");
+    // Five fires at 1.6 seconds each.
+    cy.contains(".replay-year", "2024", { timeout: 12000 }).should("be.visible");
+    cy.contains("button", "Play the fires in order");
+    cy.get(".replay-year").should("not.exist");
+  });
+
   it("draws the map", () => {
     cy.visit("/map?walk=2250");
 

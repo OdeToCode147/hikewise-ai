@@ -117,11 +117,28 @@ button {
   justify-items: start;
   gap: 1rem;
   min-height: min(34rem, 70dvh);
-  padding: 3rem max(var(--gutter), calc((100% - 64rem) / 2));
+  padding: 3rem max(var(--gutter), calc((100% - 64rem) / 2 + var(--gutter)));
   color: var(--paper);
+  position: relative;
+  isolation: isolate;
+}
+
+/* Its own box, so the photo can be cropped without cropping the suggestions. */
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--green);
+}
+
+.hero-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
     linear-gradient(90deg, rgb(4 34 26 / 0.88) 20%, rgb(4 34 26 / 0.15) 85%),
-    url("/grampians.webp") center / cover var(--green);
+    url("/grampians.webp") center / cover;
 }
 
 .hero h1 {
@@ -138,6 +155,7 @@ button {
 }
 
 .hero form {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.35rem 0.5rem;
@@ -161,6 +179,72 @@ button {
   color: var(--ink);
   background: var(--green-bright);
   font-weight: 700;
+}
+
+mark {
+  color: inherit;
+  background: none;
+  text-decoration: underline 3px var(--green-bright);
+  text-underline-offset: 0.15em;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  left: 0;
+  z-index: 2;
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 10px 30px rgb(4 34 26 / 0.35);
+}
+
+.suggestions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions li {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+  column-gap: 0.9rem;
+  align-items: center;
+  padding: 0.55rem 0.8rem 0.45rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.suggestions li[aria-selected="true"] {
+  background: var(--green-tint);
+}
+
+.suggestions .track-shape {
+  grid-row: 1 / span 2;
+  height: 2.6rem;
+}
+
+.suggestions .track-shape .track {
+  stroke: var(--green);
+  stroke-width: 5;
+}
+
+.suggestions .trail-summary {
+  grid-column: 2;
+  font-size: 0.875rem;
+}
+
+.suggestion-fire {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.suggestions p {
+  padding: 0.8rem;
+  font-size: 1rem;
 }
 
 .page {
@@ -425,6 +509,88 @@ select {
   margin-top: 1.25rem;
   font-size: 1.2rem;
   font-weight: 800;
+}
+
+/* How much of the walk is inside a recorded fire */
+
+.burnt-track {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.burnt-track .track-shape {
+  height: 8rem;
+}
+
+.burnt-track strong {
+  display: block;
+  font-size: 4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.burnt-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 2px;
+  height: 0.75rem;
+}
+
+.burnt-bar span {
+  flex-basis: 0;
+  min-width: 3px;
+}
+
+.burnt-track ul {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.1rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+  list-style: none;
+}
+
+.burnt-track .small {
+  grid-column: 1 / -1;
+}
+
+.replay {
+  justify-self: start;
+  padding: 0.5rem 1.1rem 0.4rem;
+  border: 2px solid var(--green);
+  border-radius: 4px;
+  color: var(--green);
+  background: var(--paper);
+  font-weight: 700;
+  transition: background-color 150ms ease-out;
+}
+
+.replay:hover {
+  background: var(--green-tint);
+}
+
+.replay-year {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: grid;
+  padding: 0.7rem 1rem 0.5rem;
+  border-radius: 4px;
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.replay-year strong {
+  font-size: 3.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 /* The question box and its answer */
@@ -988,6 +1154,19 @@ select {
     padding: 0.5rem 0.7rem 0.4rem;
   }
 
+  .suggestions li {
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+  }
+
+  .suggestions .track-shape {
+    grid-row: 1 / span 3;
+  }
+
+  .suggestion-fire {
+    grid-row: 3;
+    grid-column: 2;
+  }
+
   .panel {
     overflow: visible;
   }
@@ -1004,8 +1183,146 @@ select {
   }
 }
 
+/* Movement. All of it is here, and none of it runs if the device asks for less. */
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Homepage */
+  .hero-photo::before {
+    animation: settle 900ms ease-out;
+  }
+
+  .hero > :not(.hero-photo) {
+    animation: rise 700ms ease-out backwards;
+  }
+
+  .hero p {
+    animation-delay: 100ms;
+  }
+
+  .hero form {
+    animation-delay: 200ms;
+  }
+
+  .suggestions {
+    animation: drop 150ms ease-out;
+  }
+
+  .age-bar span,
+  .fire-bar span,
+  .burnt-bar {
+    transform-origin: left;
+    animation: grow 700ms ease-out calc(var(--order, 0) * 70ms) backwards;
+  }
+
+  .example .burnt,
+  .burnt-track .burnt {
+    stroke-dasharray: 1;
+    animation: draw 900ms ease-out calc(var(--order, 0) * 150ms) backwards;
+  }
+
+  /* Waits until it is scrolled into view. */
+  .unseen :is(.age-bar span, .burnt) {
+    animation-play-state: paused;
+  }
+
+  /* Map page */
+  .trail {
+    animation: slide 220ms ease-out;
+  }
+
+  .fire-bar span {
+    animation-duration: 500ms;
+    animation-delay: calc(min(var(--order), 8) * 60ms);
+  }
+
+  .replay-year {
+    animation: drop 200ms ease-out;
+  }
+
+  .answer > p {
+    animation: rise 400ms ease-out calc(var(--order, 0) * 120ms) backwards;
+  }
+
+  .photo-marker {
+    animation: pop 250ms ease-out;
+  }
+
+  .photo-dialog[open] {
+    animation: pop 180ms ease-out;
+  }
+
+  .working::after {
+    content: "";
+    display: block;
+    height: 3px;
+    margin-top: 0.5rem;
+    background: var(--green);
+    transform-origin: left;
+    animation: search 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes search {
+  0% {
+    transform: scaleX(0);
+  }
+  60%,
+  100% {
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
   }
 }

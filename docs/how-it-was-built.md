@@ -107,7 +107,10 @@ All of it is CC BY 4.0. Full credits are in the [README](../README.md#data-credi
 
 - Each walk is cut into parts by the season it last burnt. The newest fire wins.
 - Fire shapes are simplified for drawing only. All measurements use the full shapes.
-- Walks can be searched and filtered, and downloaded as GPX files.
+- Walks can be searched and filtered, and downloaded as GPX files. The homepage search suggests walks while you type. It works with only a keyboard, and needs no server, because the list of walks is already on the page.
+- Opening a walk draws its line in the fire colours while a number counts up to the share inside a recorded fire area. The browser works out this share from the simplified lines. It was compared with PostGIS for all 194 walks, and the largest gap was about one percentage point. Distances from those lines were up to 29% out on a short walk, so only percentages are shown there.
+- "Play the fires in order" steps through the fires on the map, oldest first.
+- All movement is written in CSS or a few lines of our own code, with no animation library. None of it runs when a device asks for less motion.
 
 ## 6. The AI agent
 
