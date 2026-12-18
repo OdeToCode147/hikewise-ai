@@ -101,15 +101,20 @@ def test_one_visitor_cannot_use_up_every_question(
         views, "ask", lambda question, trail: Result(Answer("answered", [], []))
     )
 
-    assert [post(client).status_code for _ in range(3)] == [200, 200, 429]
-    assert post(client).json() == {"reason": "visitor_limit"}
-    other = client.post(
-        URL,
-        {"question": "How long is it?"},
-        content_type="application/json",
-        REMOTE_ADDR="10.0.0.9",
-    )
-    assert other.status_code == 200
+    def ask_from(visitor, proxy):
+        return client.post(
+            URL,
+            {"question": "How long is it?"},
+            content_type="application/json",
+            HTTP_X_FORWARDED_FOR=f"{visitor}, {proxy}",
+        )
+
+    # The host sends each request through a different machine of its own.
+    replies = [ask_from("203.0.113.5", f"10.0.0.{number}") for number in range(3)]
+
+    assert [reply.status_code for reply in replies] == [200, 200, 429]
+    assert replies[-1].json() == {"reason": "visitor_limit"}
+    assert ask_from("203.0.113.6", "10.0.0.1").status_code == 200
 
 
 def test_status_says_if_the_assistant_can_answer(client, documents, with_key, settings):

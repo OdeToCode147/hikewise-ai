@@ -2,7 +2,7 @@
 
 Ask what to know before walking a trail in Victoria, and get an answer from official maps, fire history and park documents, with sources.
 
-> **Work in progress.** Everything below works on your own computer. There is no live site yet.
+**Try it: [hikewise-2t8r.onrender.com](https://hikewise-2t8r.onrender.com)**. The map opens straight away. The first question of a quiet period can take a minute, because the free server has to wake up.
 
 This is a solo rebuild of Hikewise, a Monash University capstone project that won Best Project in Semester 2, 2025. Credit for the original idea goes to the whole capstone team.
 
@@ -29,7 +29,8 @@ Beeripmo Walk: 18.6 km mapped
 - [x] Homepage, filters and tracks coloured by when they last burnt
 - [x] AI agent: answers with sources, and says when it does not know
 - [x] Evaluation set with published scores
-- [ ] Live site and demo video
+- [x] Live site
+- [ ] Demo video
 
 ## Run it
 

@@ -28,6 +28,13 @@ class VisitorLimit(AnonRateThrottle):
     def get_rate(self):
         return settings.QUESTIONS_PER_VISITOR
 
+    def get_ident(self, request):
+        """The visitor's address is the first one in this header. The rest are the
+        host's own machines, which change on every request. Someone could fake the
+        header to get more questions, but QUESTIONS_PER_DAY still stops them."""
+        forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+        return forwarded.split(",")[0].strip() or request.META["REMOTE_ADDR"]
+
 
 @api_view(["GET"])
 def health(request):
