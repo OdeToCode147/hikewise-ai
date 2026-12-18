@@ -6,6 +6,8 @@ Ask what to know before walking a trail in Victoria, and get an answer from offi
 
 This is a solo rebuild of Hikewise, a Monash University capstone project that won Best Project in Semester 2, 2025. Credit for the original idea goes to the whole capstone team.
 
+Want the full story? Read [how it was built](docs/how-it-was-built.md): the decisions, the problems and the known limits.
+
 ## What works today
 
 ![Great Dividing Trail on the map. Each part is coloured by when it last burnt](docs/map.jpg)
@@ -30,7 +32,8 @@ Beeripmo Walk: 18.6 km mapped
 - [x] AI agent: answers with sources, and says when it does not know
 - [x] Evaluation set with published scores
 - [x] Live site
-- [ ] Community photos with plant names: built, not on the live site yet
+- [x] Community photos with plant names
+- [ ] End-to-end tests
 - [ ] Demo video
 
 ## Run it
@@ -83,7 +86,7 @@ Anyone can share a photo of a walk without an account. [Pl@ntNet](https://my.pla
 
 ```
 Browser --> Static site (pages, map data, GPX)        always awake
-        --> Server (questions only) --> Claude API     sleeps when quiet
+        --> Server (questions, photos) --> Claude, Pl@ntNet   sleeps when quiet
                    |
                    +--> PostgreSQL (PostGIS, pgvector)
 ```
