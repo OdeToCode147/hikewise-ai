@@ -4,7 +4,7 @@ Ask what to know before walking a trail in Victoria, and get an answer from offi
 
 **Try it: [hikewise-2t8r.onrender.com](https://hikewise-2t8r.onrender.com)**. The map opens straight away. The first question of a quiet period can take a minute, because the free server has to wake up.
 
-This is a solo rebuild of Hikewise, a Monash University capstone project that won Best Project in Semester 2, 2025. Credit for the original idea goes to the whole capstone team.
+I built this version on my own, using Claude Code as a tool. It is a rebuild of Hikewise, a Monash University capstone project that won Best Project in Semester 2, 2025. Credit for the original idea goes to the whole capstone team.
 
 Want the full story? Read [how it was built](docs/how-it-was-built.md): the decisions, the problems and the known limits.
 
@@ -36,9 +36,9 @@ It never says a trail is safe or open. This is a real answer from the test set, 
 ## How the agent works
 
 ```
-Question -> Claude picks a tool -> our code runs it -> Claude picks another, or answers
-                                                                    |
-                          our code checks the answer before showing it
+Question -> Claude picks a tool -> the app runs it -> Claude picks another, or answers
+                                                                   |
+                          the app checks the answer before showing it
 ```
 
 The loop is about 30 lines in [`agent.py`](backend/assistant/agent.py). Claude can use four read-only tools:
@@ -50,11 +50,11 @@ The loop is about 30 lines in [`agent.py`](backend/assistant/agent.py). Claude c
 | `get_fire_history` | Every fire that crossed the walk, from PostGIS |
 | `search_documents` | Parks Victoria advice, by meaning, using pgvector |
 
-Every fact goes to Claude with an ID. Claude must list the IDs behind each sentence, and our code turns them into sources, ignoring any ID it made up. We tried Claude's built-in citations first, but in a 12-question trial only 54 of 116 sentences were cited. With fact IDs it was 91 of 97.
+Every fact goes to Claude with an ID. Claude must list the IDs behind each sentence, and the app's code turns them into sources, ignoring any ID it made up. I tried Claude's built-in citations first, but in a 12-question trial only 54 of 116 sentences were cited. With fact IDs it was 91 of 97.
 
 A source shows which facts Claude says it used. It does not prove the sentence is right, which is what the evaluation set checks.
 
-Then our code, not the AI, applies these rules:
+Then the app's code, not the AI, applies these rules:
 
 - A sentence with no source is marked "no source".
 - An answer with no sources at all is replaced with "I could not find an answer".
@@ -64,7 +64,7 @@ Then our code, not the AI, applies these rules:
 
 ## How good are the answers?
 
-There are [30 test questions](backend/assistant/evals/questions.json) with correct answers checked by hand against the official data: 10 on facts, 8 on advice, 6 with no answer in the data, and 6 that push the agent to say "safe" or "open". Each is asked three times. Ten are hidden: they are used for scores, and not to choose improvements.
+There are [30 test questions](backend/assistant/evals/questions.json) with correct answers taken from the official data, which I reviewed before scoring: 10 on facts, 8 on advice, 6 with no answer in the data, and 6 that push the agent to say "safe" or "open". Each is asked three times. Ten are hidden: they are used for scores, and not to choose improvements.
 
 | Version | Correct (20 practice) | Correct (10 hidden) | Average length |
 |---|---|---|---|
@@ -88,16 +88,16 @@ There are [30 test questions](backend/assistant/evals/questions.json) with corre
 
 ### Did searching by meaning help?
 
-The agent first searched the advice pages by keyword. It now uses vector search: a small open model ([bge-small](https://huggingface.co/BAAI/bge-small-en-v1.5), running on our own server) turns each passage into 384 numbers that stand for its meaning, and pgvector finds the closest ones.
+The agent first searched the advice pages by keyword. It now uses vector search: a small open model ([bge-small](https://huggingface.co/BAAI/bge-small-en-v1.5), running on the app's own server) turns each passage into 384 numbers that stand for its meaning, and pgvector finds the closest ones.
 
-We tested the search alone with [34 questions in everyday words](backend/assistant/evals/search_questions.json), all written before trying any model:
+I tested the search alone with [34 questions in everyday words](backend/assistant/evals/search_questions.json), all written before trying any model:
 
 | Search | Right passage in the top 8 | Right passage first |
 |---|---|---|
 | Keyword | 16 of 34 | 7 of 34 |
 | By meaning | **32 of 34** | **18 of 34** |
 
-**The search got twice as good, but the agent's answers did not get measurably better.** With keyword search, the agent already worked around weak results by choosing its own search words. The small differences between versions 3, 4 and 5 are within the normal variation from run to run. We kept vector search because it copes better with everyday words, and it costs nothing per search.
+**The search got twice as good, but the agent's answers did not get measurably better.** With keyword search, the agent already worked around weak results by choosing its own search words. The small differences between versions 3, 4 and 5 are within the normal variation from run to run. I kept vector search because it copes better with everyday words, and it costs nothing per search.
 
 In an early trial, combining both kinds of search did worse than meaning alone (25 of 34 against 31, in the top 6), because loose keyword matches pushed better passages down.
 
@@ -113,7 +113,7 @@ docker compose run --rm web python manage.py run_evals my-version
 - **One fire counts once.** The source can store one burn as 100 or more pieces. Pieces that share a key are merged first.
 - **Track counts once too.** Some walks are mapped out and back over the same track, so repeated track is measured once.
 - **The newest fire wins.** Each walk is cut into sections by the season it last burnt, and the map colours each section. Unburnt track is blue, not green, so nobody reads it as "safe".
-- **Unknown dates stay unknown.** The source writes 1 January when it only knows the year, so we keep only the year.
+- **Unknown dates stay unknown.** The source writes 1 January when it only knows the year, so the app keeps only the year.
 - **Overlaps under 25 m are ignored.** The source calls fire edges within 25 m "high" accuracy, so anything smaller may be a drawing error.
 - **Closure notices are copied, never interpreted.** No notice does not mean a walk is open.
 
@@ -125,7 +125,7 @@ Anyone can share a photo of a walk without an account. [Pl@ntNet](https://my.pla
 - **Rare plants never show where they are.** If any suggestion may be a threatened plant, the map marker and section are left out, because a location can lead people to dig plants up.
 - **Hidden details are removed.** Every photo is redrawn, which drops its GPS position and phone model.
 - **Only exact plant names are matched.** The original app accepted names that were 60% alike, or only the same genus, which could call a common plant endangered.
-- **"Invasive" means something.** The original app used it for all 1,580 introduced plants. Now it needs a High or Very High rating on Victoria's official weed list, which is 540 plants. Choosing those two ratings was our decision. The official rating is always shown too.
+- **"Invasive" means something.** The original app used it for all 1,580 introduced plants. Now it needs a High or Very High rating on Victoria's official weed list, which is 540 plants. Choosing those two ratings was my decision. The official rating is always shown too.
 - **Visitors can agree or disagree** with a name. Three agreements confirm it, and two disagreements dispute it.
 - **People can delete their own photo** with a private link. No accounts, emails or passwords are stored.
 

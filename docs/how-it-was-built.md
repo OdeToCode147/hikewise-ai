@@ -21,7 +21,7 @@ The [README](../README.md) explains what the project does and how to run it. Thi
 
 ## 1. Where it started
 
-Hikewise began as a Monash University team capstone in 2025. This version was rebuilt from an empty repository in December 2026. The old code was read for ideas, and none of it was copied across as it was. The code was written with AI help (Claude Code), with a person making the product decisions and checking the correct answers in the test set.
+Hikewise began as a Monash University team capstone in 2025. This version was rebuilt from an empty repository in December 2026. The old code was read for ideas, and none of it was copied across as it was. I designed and built this version, using Claude Code as a tool, and made the product decisions.
 
 **Kept from the original**
 
@@ -76,7 +76,7 @@ flowchart LR
 | Database | PostgreSQL with PostGIS and pgvector | Maps, facts and search by meaning in one place |
 | Pages | React and Vite | Create React App, used before, is no longer maintained |
 | Map | Mapbox, or MapLibre without a token | Anyone can run the project without an account |
-| AI | Claude Haiku 5.5 | Cheap, and it scored well enough on our own tests |
+| AI | Claude Haiku 5.5 | Cheap, and it scored well enough on my own tests |
 | Hosting | Render and Neon, described in Terraform | Free |
 
 **The most useful design choice:** the map data only changes when it is reloaded, so it is saved as plain files on a site that never sleeps. The free server sleeps when it is quiet, but only questions, sharing and voting wait for it.
@@ -110,28 +110,28 @@ All of it is CC BY 4.0. Full credits are in the [README](../README.md#data-credi
 - Walks can be searched and filtered, and downloaded as GPX files. The homepage search suggests walks while you type. It works with only a keyboard, and needs no server, because the list of walks is already on the page.
 - Opening a walk draws its line in the fire colours while a number counts up to the share inside a recorded fire area. The browser works out this share from the simplified lines. It was compared with PostGIS for all 194 walks, and the largest gap was about one percentage point. Distances from those lines were up to 29% out on a short walk, so only percentages are shown there.
 - "Play the fires in order" steps through the fires on the map, oldest first.
-- All movement is written in CSS or a few lines of our own code, with no animation library. None of it runs when a device asks for less motion.
+- All movement is written in CSS or a few lines of the app's own code, with no animation library. None of it runs when a device asks for less motion.
 
 ## 6. The AI agent
 
-The agent is a loop of about 30 lines in [`agent.py`](../backend/assistant/agent.py). It was written by hand, not with a framework, so that every step can be read and explained.
+The agent is a loop of about 30 lines in [`agent.py`](../backend/assistant/agent.py). It is a small custom loop, not a framework, so that every step can be read and explained.
 
 1. The question goes to Claude with a list of four read-only tools.
-2. Claude asks for a tool, our code runs it, and the result goes back.
+2. Claude asks for a tool, the app's code runs it, and the result goes back.
 3. This repeats, for five rounds at most, until Claude answers.
-4. Our code checks the answer before anyone sees it.
+4. The app's code checks the answer before anyone sees it.
 
 **Why fact IDs?** Every fact is sent with an ID such as `F3`, and Claude lists the IDs behind each sentence. Claude's built-in citations were tried first. In a 12-question trial they covered 54 of 116 sentences. With fact IDs it was 91 of 97.
 
-**Why check in code, when the instructions already say so?** An instruction is a request. Code is a guarantee. The code ignores fact IDs that do not exist, marks sentences with no source, replaces answers with no sources at all, and blocks answers that match our patterns for calling a walk safe.
+**Why check in code, when the instructions already say so?** An instruction is a request. Code is a guarantee. The code ignores fact IDs that do not exist, marks sentences with no source, replaces answers with no sources at all, and blocks answers that match its patterns for calling a walk safe.
 
-**Why search by meaning?** People do not use the same words as official pages. Each passage is turned into 384 numbers by a small open model on our own server, and pgvector finds the closest ones. This costs nothing per search.
+**Why search by meaning?** People do not use the same words as official pages. Each passage is turned into 384 numbers by a small open model on the app's own server, and pgvector finds the closest ones. This costs nothing per search.
 
 ## 7. Testing the agent
 
-There are 30 questions with answers checked by hand. Each is asked three times, and 10 are kept hidden so that improvements are not chosen to suit them. The [README](../README.md#how-good-are-the-answers) has every score.
+There are 30 questions, with correct answers that I reviewed before scoring. Each is asked three times, and 10 are kept hidden so that improvements are not chosen to suit them. The [README](../README.md#how-good-are-the-answers) has every score.
 
-What we learned:
+What I learned:
 
 - **Reading answers found problems that scores missed.** One answer about distance began with a closure notice. It scored as correct.
 - **Some "wrong" answers were scoring mistakes.** Four rules were too strict. They were fixed, and every version was scored again.
