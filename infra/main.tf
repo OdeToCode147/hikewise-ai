@@ -53,12 +53,26 @@ resource "render_web_service" "api" {
     POSTGRES_SSLMODE     = { value = "require" }
     ANTHROPIC_API_KEY    = { value = var.anthropic_api_key }
     QUESTIONS_PER_DAY    = { value = tostring(var.questions_per_day) }
-    PLANTNET_API_KEY     = { value = var.plantnet_api_key }
-    PHOTO_BUCKET_URL     = { value = var.photo_bucket_url }
-    PHOTO_BUCKET_REGION  = { value = var.photo_bucket_region }
-    PHOTO_BUCKET_KEY     = { value = var.photo_bucket_key }
-    PHOTO_BUCKET_SECRET  = { value = var.photo_bucket_secret }
   }
+}
+
+# Settings for community photos. They are separate because Render's Terraform tool can
+# create a free server but not change one: it also sends a paid-only setting.
+resource "render_env_group" "photos" {
+  name = "hikewise-photos"
+
+  env_vars = {
+    PLANTNET_API_KEY    = { value = var.plantnet_api_key }
+    PHOTO_BUCKET_URL    = { value = var.photo_bucket_url }
+    PHOTO_BUCKET_REGION = { value = var.photo_bucket_region }
+    PHOTO_BUCKET_KEY    = { value = var.photo_bucket_key }
+    PHOTO_BUCKET_SECRET = { value = var.photo_bucket_secret }
+  }
+}
+
+resource "render_env_group_link" "photos" {
+  env_group_id = render_env_group.photos.id
+  service_ids  = [render_web_service.api.id]
 }
 
 # The site: pages, map data and GPX files. Free, and never sleeps.

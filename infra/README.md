@@ -40,6 +40,10 @@ Photos wait in the private bucket. Approving one copies it to the public bucket.
 
 The plant list is loaded like the other data, with `load_plants` and then `load_weeds`.
 
+## A limit of Render's Terraform tool
+
+It can create a free server but not change one, because it always sends a setting that only paid plans accept. So settings added later go in a `render_env_group` linked to the server. To change one of the server's first settings, edit it in Render's dashboard.
+
 ## Later changes
 
 Pushing to `main` updates the site and the server once the tests pass. If a change adds a migration, run the `migrate` command above first. After loading new data, run `docker compose run --rm web python manage.py export_site_data` and commit the files.
