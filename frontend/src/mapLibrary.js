@@ -48,6 +48,7 @@ async function loadMapLibre() {
 export const {
   default: Map,
   Layer,
+  Marker,
   NavigationControl,
   Popup,
   Source,

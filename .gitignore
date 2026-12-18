@@ -31,3 +31,6 @@ evaluation-review.md
 
 # Photos people upload are private.
 data/photos/
+
+# The original weed spreadsheet. Its licence is not confirmed yet.
+data/*.xlsx

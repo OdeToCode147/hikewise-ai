@@ -16,6 +16,11 @@ export function formatDistance(metres) {
   return metres < 1000 ? `${metres} m` : `${(metres / 1000).toFixed(1)} km`;
 }
 
+export function photoTitle({ caption, plants }) {
+  const plant = plants[0];
+  return caption || plant?.common_name || plant?.name || "Photo from this walk";
+}
+
 export function formatPercent(percent) {
   return percent < 1 ? "under 1%" : `${Math.round(percent)}%`;
 }

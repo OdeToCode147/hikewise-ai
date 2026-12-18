@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-import { formatDate } from "../format.js";
+import { formatDate, photoTitle } from "../format.js";
 import { useVote } from "../photoApi.js";
+import CameraIcon from "./CameraIcon.jsx";
 import PlantName, { PlantCredit } from "./PlantName.jsx";
 import SharePhoto from "./SharePhoto.jsx";
 
@@ -10,11 +11,6 @@ const KINDS = [
   ["native", "Native plants"],
   ["introduced", "Introduced plants"],
 ];
-
-function describe(photo) {
-  const plant = photo.plants[0];
-  return photo.caption || plant?.common_name || plant?.name || "Photo from this walk";
-}
 
 function Votes({ plant }) {
   const vote = useVote();
@@ -55,7 +51,7 @@ function PhotoDialog({ photo, onClose }) {
     <dialog
       ref={dialog}
       className="photo-dialog"
-      aria-label={describe(photo)}
+      aria-label={photoTitle(photo)}
       onClose={onClose}
       // The content covers the whole dialog, so a click on the dialog itself is outside.
       onClick={(event) => {
@@ -66,7 +62,7 @@ function PhotoDialog({ photo, onClose }) {
         <button className="link" onClick={() => dialog.current.close()}>
           Close
         </button>
-        <img src={photo.image} alt={describe(photo)} />
+        <img src={photo.image} alt={photoTitle(photo)} />
         {photo.caption && <p>{photo.caption}</p>}
         <p className="small">
           {photo.contributor || "Anonymous"}
@@ -150,7 +146,7 @@ export default function PhotoGallery({ trail, photos, openId, onOpen }) {
               <li key={photo.id}>
                 <button onClick={() => onOpen(photo.id)}>
                   <img src={photo.image} alt="" loading="lazy" />
-                  <span>{describe(photo)}</span>
+                  <span>{photoTitle(photo)}</span>
                 </button>
               </li>
             ))}
@@ -159,7 +155,9 @@ export default function PhotoGallery({ trail, photos, openId, onOpen }) {
       )}
 
       <details className="share-box">
-        <summary>Share a photo of this walk</summary>
+        <summary>
+          <CameraIcon /> Share a photo of this walk
+        </summary>
         <SharePhoto trail={trail} />
       </details>
 
