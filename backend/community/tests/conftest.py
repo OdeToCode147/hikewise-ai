@@ -2,8 +2,10 @@ import io
 
 import pytest
 from django.core.cache import cache
+from django.core.files.storage import storages
 from PIL import Image
 
+from community.models import Photo
 from community.plants import load_plants
 from trails.tests.conftest import beeripmo, loaded_beeripmo, make_walk  # noqa: F401
 
@@ -56,7 +58,7 @@ def plants(db):
 
 
 @pytest.fixture(autouse=True)
-def photo_folders(settings, tmp_path):
+def photo_folders(settings, tmp_path, monkeypatch):
     """Every test gets its own empty photo storage, and fresh visitor limits."""
     cache.clear()
     settings.STORAGES = {
@@ -69,6 +71,9 @@ def photo_folders(settings, tmp_path):
             for name in ("private", "public")
         },
     }
+    # Django picks this storage once, when the app starts, so swap it here as well.
+    image = Photo._meta.get_field("image")
+    monkeypatch.setattr(image, "storage", storages["private_photos"])
     settings.PLANTNET_API_KEY = ""
     return tmp_path
 

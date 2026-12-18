@@ -10,7 +10,8 @@ from .plants import find_plant
 
 logger = logging.getLogger(__name__)
 
-URL = "https://my-api.plantnet.org/v2/identify/all"
+# Only compares with plants found in Australia, which avoids overseas lookalikes.
+URL = "https://my-api.plantnet.org/v2/identify/k-australia"
 MAX_GUESSES = 3
 # Below 10% a guess is close to random, so it is not worth showing.
 MINIMUM_SCORE = 0.1

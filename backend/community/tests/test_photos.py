@@ -62,6 +62,7 @@ def test_photo_is_named_and_kept_private(
     # The local name wins. "Mimosa" is what Silver Wattle is called overseas.
     assert plant["common_name"] == "Silver Wattle"
     assert plant["official"]["status"] == "native"
+    assert (photo_folders / "private" / f"{body['id']}.jpg").exists()
     assert not (photo_folders / "public").exists()
 
 
@@ -148,6 +149,8 @@ def test_only_the_sender_can_check_or_delete_their_photo(
     assert client.get(url).status_code == 404
     assert client.delete(url, headers={"X-Delete-Key": "wrong"}).status_code == 404
 
+    # One private and one public copy exist, so the check at the end means something.
+    assert len(list(photo_folders.rglob("*.jpg"))) == 2
     key = {"X-Delete-Key": sent["delete_key"]}
     assert client.get(url, headers=key).json()["status"] == "approved"
     assert client.delete(url, headers=key).status_code == 204
